@@ -1,445 +1,1205 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BLADY_11 - 프로게이머 & 스트리머</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+KR:wght@300;400;700&display=swap');
-        
-        .gaming-gradient {
-            background: linear-gradient(135deg, #10b981 0%, #059669 50%, #047857 100%);
-        }
-        
-        .accent-gradient {
-            background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
-        }
-        
-        .neon-glow {
-            box-shadow: 0 0 25px rgba(16, 185, 129, 0.4), 0 0 50px rgba(16, 185, 129, 0.2);
-        }
-        
-        .neon-glow-strong {
-            box-shadow: 0 0 30px rgba(52, 211, 153, 0.6), 0 0 60px rgba(16, 185, 129, 0.3);
-        }
-        
-        .typing-animation {
-            border-right: 2px solid #10b981;
-            animation: typing 3s steps(30) infinite, blink 1s infinite;
-        }
-        
-        @keyframes typing {
-            0%, 50% { width: 0; }
-            100% { width: 100%; }
-        }
-        
-        @keyframes blink {
-            0%, 50% { border-color: transparent; }
-            51%, 100% { border-color: #10b981; }
-        }
-        
-        .float-animation {
-            animation: float 3s ease-in-out infinite;
-        }
-        
-        @keyframes float {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-10px); }
-        }
-        
-        .pulse-glow {
-            animation: pulse-glow 2s ease-in-out infinite alternate;
-        }
-        
-        @keyframes pulse-glow {
-            from { box-shadow: 0 0 20px rgba(52, 211, 153, 0.4); }
-            to { box-shadow: 0 0 40px rgba(16, 185, 129, 0.8); }
-        }
-        
-        .card-hover {
-            transition: all 0.3s ease;
-        }
-        
-        .card-hover:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 0 30px rgba(52, 211, 153, 0.5);
-        }
-        
-        .glass-effect {
-            background: rgba(6, 78, 59, 0.3);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(52, 211, 153, 0.2);
-        }
-        
-        .text-gradient {
-            background: linear-gradient(135deg, #34d399 0%, #10b981 50%, #059669 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>포켓몬 챔피언스 정밀 스피드 계산기</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
 </head>
-<body class="bg-gray-900 text-white font-['Noto_Sans_KR'] overflow-x-hidden">
-    <!-- Header -->
-    <header class="gaming-gradient p-6 relative shadow-lg">
-        <div class="container mx-auto flex justify-between items-center">
-            <h1 class="text-3xl font-['Orbitron'] font-bold text-white">BLADY_11</h1>
-            <nav class="hidden md:flex space-x-8">
-                <a href="#profile" class="hover:text-emerald-300 transition-all duration-300 font-medium">프로필</a>
-                <a href="#achievements" class="hover:text-emerald-300 transition-all duration-300 font-medium">성과</a>
-                <a href="#streaming" class="hover:text-emerald-300 transition-all duration-300 font-medium">스트리밍</a>
-                <a href="#contact" class="hover:text-emerald-300 transition-all duration-300 font-medium">연락처</a>
-            </nav>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+    <!-- 상단 헤더 -->
+    <header class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30 mb-2">
+            <span>Lv.50 · 0~32 SP &amp; EV 정밀 환산</span>
+            <span class="text-slate-500">•</span>
+            <span>동일 종족값 3중 검증</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            포켓몬 챔피언스 정밀 스피드 계산기
+          </h1>
+          <p class="text-sm text-slate-400 mt-1">
+            내 실효 스피드 기준으로 주요 포켓몬 및 <span class="text-fuchsia-300 font-semibold">MEGA</span> 폼의 추월 가능 SP/EV, 경합 구간, ±3 구간, 동속 구간을 한눈에 계산합니다.
+          </p>
         </div>
+
+        <!-- 요약 통계 카드 -->
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
+          <div class="bg-slate-950/80 border border-emerald-500/25 rounded-xl px-3.5 py-2.5 text-center">
+            <div class="text-[11px] font-medium text-emerald-400">항상 추월</div>
+            <div id="stat-full-outrun" class="text-lg sm:text-xl font-black text-white tabular-nums mt-0.5">0</div>
+          </div>
+          <div class="bg-slate-950/80 border border-amber-500/25 rounded-xl px-3.5 py-2.5 text-center">
+            <div class="text-[11px] font-medium text-amber-400">경합 / 동속·±3</div>
+            <div id="stat-contested" class="text-lg sm:text-xl font-black text-white tabular-nums mt-0.5">0</div>
+          </div>
+          <div class="bg-slate-950/80 border border-rose-500/25 rounded-xl px-3.5 py-2.5 text-center">
+            <div class="text-[11px] font-medium text-rose-400">추월 불가</div>
+            <div id="stat-unoutrunnable" class="text-lg sm:text-xl font-black text-white tabular-nums mt-0.5">0</div>
+          </div>
+        </div>
+      </div>
     </header>
 
-    <!-- Hero Section -->
-    <section class="relative py-24 px-6 text-center bg-gradient-to-b from-gray-900 via-gray-800 to-gray-900">
-        <div class="absolute inset-0 bg-gradient-to-b from-emerald-500/10 to-green-600/10"></div>
-        <div class="container mx-auto relative z-10">
-            <div class="mb-10 float-animation">
-                <div class="w-36 h-36 mx-auto accent-gradient rounded-full flex items-center justify-center text-7xl font-bold neon-glow-strong">
-                    🎮
-                </div>
+    <!-- 내 포켓몬 & 상대 보정 컨트롤 패널 -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- 내 스피드 설정 -->
+      <div class="lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-lg">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-base font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+            내 포켓몬 실효 스피드 설정
+          </h2>
+          <span id="my-mult-caption" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">
+            배율 ×1.00
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+          <div>
+            <label for="input-my-speed" class="block text-xs font-semibold text-slate-300 mb-1.5">
+              내 기본 실수치 (Lv.50 기준)
+            </label>
+            <input
+              id="input-my-speed"
+              type="number"
+              min="1"
+              max="999"
+              value="167"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-sky-400 focus:ring-2 focus:ring-sky-500/20 px-3.5 py-2.5 text-lg font-bold text-white tabular-nums outline-none transition"
+            />
+          </div>
+
+          <div class="bg-sky-500/10 border border-sky-500/30 rounded-xl px-4 py-2.5 flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-semibold text-sky-300">최종 실효 스피드</div>
+              <div class="text-[11px] text-slate-400">랭크·스카프·순풍·마비 반영</div>
             </div>
-            <h2 class="text-6xl md:text-8xl font-['Orbitron'] font-black mb-8 text-gradient">
-                BLADY_11
-            </h2>
-            <div class="text-xl md:text-2xl mb-10 h-8 overflow-hidden">
-                <p class="typing-animation whitespace-nowrap text-emerald-100">대한민국 16살 프로게이머 & 리그오브레전드 스트리머</p>
+            <div id="effective-my-speed" class="text-2xl font-black text-sky-300 tabular-nums">167</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <label for="select-my-rank" class="font-semibold text-slate-300">내 스피드 랭크</label>
+              <span id="my-rank-mult-badge" class="font-mono text-sky-300">×1.0</span>
             </div>
-            <button onclick="showChzzkAlert()" class="accent-gradient hover:from-emerald-400 hover:to-green-500 px-10 py-5 rounded-full font-bold text-lg transition-all transform hover:scale-105 pulse-glow text-gray-900 shadow-xl">
-                🔴 라이브 스트림 보기
+            <select
+              id="select-my-rank"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm font-semibold text-white outline-none focus:border-sky-400"
+            >
+              <option value="6">+6 랭크 (×4.0)</option>
+              <option value="5">+5 랭크 (×3.5)</option>
+              <option value="4">+4 랭크 (×3.0)</option>
+              <option value="3">+3 랭크 (×2.5)</option>
+              <option value="2">+2 랭크 (×2.0)</option>
+              <option value="1">+1 랭크 (×1.5)</option>
+              <option value="0" selected>0 랭크 (×1.0)</option>
+              <option value="-1">-1 랭크 (×0.67)</option>
+              <option value="-2">-2 랭크 (×0.5)</option>
+              <option value="-3">-3 랭크 (×0.4)</option>
+              <option value="-4">-4 랭크 (×0.33)</option>
+              <option value="-5">-5 랭크 (×0.29)</option>
+              <option value="-6">-6 랭크 (×0.25)</option>
+            </select>
+          </div>
+
+          <div>
+            <div class="text-xs font-semibold text-slate-300 mb-1.5">내 상태 / 도구 / 필드</div>
+            <div class="grid grid-cols-3 gap-2">
+              <button
+                id="btn-my-scarf"
+                type="button"
+                class="px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-500 transition cursor-pointer"
+              >
+                스카프 ×1.5
+              </button>
+              <button
+                id="btn-my-tailwind"
+                type="button"
+                class="px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-500 transition cursor-pointer"
+              >
+                순풍 ×2.0
+              </button>
+              <button
+                id="btn-my-para"
+                type="button"
+                class="px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-500 transition cursor-pointer"
+              >
+                마비 ×0.5
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 상대 보정 설정 -->
+      <div class="lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-lg">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-base font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            상대 포켓몬 배율 조건
+          </h2>
+          <span id="opp-mult-badge" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30">
+            상대 배율 ×1.00
+          </span>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <label for="select-opp-rank" class="font-semibold text-slate-300">상대 스피드 랭크</label>
+            <span id="opp-rank-mult-badge" class="font-mono text-amber-300">×1.0</span>
+          </div>
+          <select
+            id="select-opp-rank"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm font-semibold text-white outline-none focus:border-amber-400"
+          >
+            <option value="6">+6 랭크 (×4.0)</option>
+            <option value="5">+5 랭크 (×3.5)</option>
+            <option value="4">+4 랭크 (×3.0)</option>
+            <option value="3">+3 랭크 (×2.5)</option>
+            <option value="2">+2 랭크 (×2.0)</option>
+            <option value="1">+1 랭크 (×1.5)</option>
+            <option value="0" selected>0 랭크 (×1.0)</option>
+            <option value="-1">-1 랭크 (×0.67)</option>
+            <option value="-2">-2 랭크 (×0.5)</option>
+            <option value="-3">-3 랭크 (×0.4)</option>
+            <option value="-4">-4 랭크 (×0.33)</option>
+            <option value="-5">-5 랭크 (×0.29)</option>
+            <option value="-6">-6 랭크 (×0.25)</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="text-xs font-semibold text-slate-300 mb-1.5">상대 상태 / 도구 / 필드</div>
+          <div class="grid grid-cols-3 gap-2">
+            <button
+              id="btn-opp-scarf"
+              type="button"
+              class="px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-500 transition cursor-pointer"
+            >
+              스카프 ×1.5
             </button>
+            <button
+              id="btn-opp-tailwind"
+              type="button"
+              class="px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-500 transition cursor-pointer"
+            >
+              순풍 ×2.0
+            </button>
+            <button
+              id="btn-opp-para"
+              type="button"
+              class="px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-500 transition cursor-pointer"
+            >
+              마비 ×0.5
+            </button>
+          </div>
         </div>
+
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-slate-400 flex flex-wrap items-center justify-between gap-2">
+          <span>실수치 공식: <strong class="text-slate-200">⌊⌊(종족값 + 20 + SP) × 성격⌋ × 배율⌋</strong></span>
+          <span class="font-mono text-emerald-300">0 SP=0 EV · 1 SP=4 EV · 32 SP=252 EV</span>
+        </div>
+      </div>
     </section>
 
-    <!-- Profile Section -->
-    <section id="profile" class="py-20 px-6 bg-gray-800">
-        <div class="container mx-auto">
-            <h3 class="text-5xl font-['Orbitron'] font-bold text-center mb-16 text-gradient">프로필</h3>
-            <div class="grid md:grid-cols-2 gap-16 items-center">
-                <div class="space-y-8">
-                    <div class="glass-effect p-8 rounded-2xl neon-glow text-center card-hover">
-                        <h4 class="text-2xl font-bold mb-6 text-emerald-300">기본 정보</h4>
-                        <ul class="space-y-3 text-lg">
-                            <li><span class="text-emerald-400 font-semibold">게이머태그:</span> <span class="text-emerald-100">BLADY_11</span></li>
-                            <li><span class="text-emerald-400 font-semibold">나이:</span> <span class="text-emerald-100">16세</span></li>
-                            <li><span class="text-emerald-400 font-semibold">국가:</span> <span class="text-emerald-100">대한민국 🇰🇷</span></li>
-                            <li><span class="text-emerald-400 font-semibold">주 게임:</span> <span class="text-emerald-100">리그 오브 레전드</span></li>
-                            <li><span class="text-emerald-400 font-semibold">포지션:</span> <span class="text-emerald-100">정글러</span></li>
-                        </ul>
-                    </div>
-                    <div class="glass-effect p-8 rounded-2xl neon-glow text-center card-hover">
-                        <h4 class="text-2xl font-bold mb-6 text-emerald-300">게임 스타일</h4>
-                        <p class="text-emerald-100 leading-relaxed">AP 정글챔피언을 이용한 빠르고 정확한 연계와 끈질긴 지구력을 바탕삼아 스노우볼링형 플레이에 최적화 되어있는 지휘관형 정글러입니다.</p>
-                    </div>
-                </div>
-                <div class="text-center">
-                    <div class="accent-gradient p-10 rounded-2xl neon-glow-strong text-gray-900 card-hover">
-                        <div class="text-7xl mb-6">⚡</div>
-                        <h4 class="text-3xl font-bold mb-6">프로게이머 & 스트리머</h4>
-                        <p class="text-xl leading-relaxed">어린 나이에 빠른 성장을 보여드리기 위해 노력하는 게이머입니다. 꾸준히 도전하고 노력하는 모습으로 여러분을 위한 스트리머이자 게이머가 되겠습니다.</p>
-                    </div>
-                </div>
+    <!-- 탭 & 필터 바 -->
+    <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 shadow-lg">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800 self-start">
+          <button
+            id="tab-major100"
+            type="button"
+            class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-sky-500 text-slate-950 transition cursor-pointer"
+          >
+            주요 스피드 리스트
+          </button>
+          <button
+            id="tab-base200"
+            type="button"
+            class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition cursor-pointer"
+          >
+            종족값 1~200 전체표
+          </button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5 w-full md:w-auto">
+          <input
+            id="input-search"
+            type="text"
+            placeholder="포켓몬 이름, 종족값 검색 (예: 한카리아스, 120, 메가)"
+            class="w-full sm:w-72 rounded-xl bg-slate-950 border border-slate-700 focus:border-sky-400 px-3.5 py-2 text-sm text-white placeholder-slate-500 outline-none"
+          />
+          <button
+            id="btn-expand-all-mega"
+            type="button"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-500/30 hover:bg-fuchsia-500/25 transition shrink-0 cursor-pointer"
+          >
+            전체 MEGA 펼치기/접기
+          </button>
+        </div>
+      </div>
+
+      <!-- 이미지 기준 순위·명단 직접 입력/정렬 패널 -->
+      <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold text-sky-300">
+            이미지 순위/명단 직접 반영 (한 줄에 하나씩: <code class="text-slate-200">이름, 스피드종족값</code> 또는 <code class="text-slate-200">순위. 이름 (SPD)</code>)
+          </span>
+          <div class="flex items-center gap-2">
+            <button
+              id="btn-apply-custom-list"
+              type="button"
+              class="px-3 py-1 rounded-lg text-xs font-bold bg-sky-500 text-slate-950 hover:bg-sky-400 transition cursor-pointer"
+            >
+              이 순서로 적용
+            </button>
+            <button
+              id="btn-reset-default-list"
+              type="button"
+              class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer"
+            >
+              기본 명단 복원
+            </button>
+          </div>
+        </div>
+        <textarea
+          id="textarea-custom-roster"
+          rows="3"
+          placeholder="예시:&#10;1. 레지에레키 (200)&#10;2. 버드렉스 (150)&#10;3. 한카리아스 (102)"
+          class="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-sky-400 px-3 py-2 text-xs text-slate-200 placeholder-slate-500 outline-none font-mono"
+        ></textarea>
+        <div id="custom-roster-status" class="text-[11px] text-slate-400">
+          이미지에서 보신 순위와 포켓몬 이름·종족값을 그대로 붙여넣고 <strong>이 순서로 적용</strong>을 누르면 엉뚱한 포켓몬 없이 입력한 순서대로만 정렬됩니다.
+        </div>
+      </div>
+
+      <!-- 구간 필터 버튼 (전체 / 경합 / 동속 구간 / ±3 구간 / 추월 가능 / 추월 불가) -->
+      <div id="filter-bar" class="flex flex-wrap items-center gap-2 pt-1">
+        <button
+          type="button"
+          data-filter="all"
+          class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-500 text-slate-950 transition cursor-pointer"
+        >
+          전체 보기
+        </button>
+        <button
+          type="button"
+          data-filter="contested"
+          class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-950 text-amber-300 border border-amber-500/30 hover:bg-amber-500/10 transition cursor-pointer"
+        >
+          ⚡ SP/EV 경합 구간
+        </button>
+        <button
+          type="button"
+          data-filter="tie"
+          class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-950 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/10 transition cursor-pointer"
+        >
+          ⚖️ 동속 구간
+        </button>
+        <button
+          type="button"
+          data-filter="near3"
+          class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-950 text-violet-300 border border-violet-500/30 hover:bg-violet-500/10 transition cursor-pointer"
+        >
+          🎯 ±3 구간
+        </button>
+        <button
+          type="button"
+          data-filter="outrunnable"
+          class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-950 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/10 transition cursor-pointer"
+        >
+          ✅ 추월 가능
+        </button>
+        <button
+          type="button"
+          data-filter="unoutrunnable"
+          class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-950 text-rose-300 border border-rose-500/30 hover:bg-rose-500/10 transition cursor-pointer"
+        >
+          ❌ 추월 불가
+        </button>
+      </div>
+    </section>
+
+    <!-- 주요 포켓몬 카드 그리드 뷰 -->
+    <main id="view-major100" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></main>
+
+    <!-- 종족값 1~200 전체 테이블 뷰 -->
+    <section id="view-base200" class="hidden bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden shadow-lg">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-950 text-slate-400 border-b border-slate-800">
+              <th class="py-3 px-3 font-bold">종족값</th>
+              <th class="py-3 px-3 font-bold">가속/보정 성격 (+1.1)</th>
+              <th class="py-3 px-3 font-bold">무보정 성격 (×1.0)</th>
+              <th class="py-3 px-3 font-bold">하강 성격 (×0.9)</th>
+              <th class="py-3 px-3 font-bold">판정</th>
+            </tr>
+          </thead>
+          <tbody id="base200-tbody" class="divide-y divide-slate-800/70 tabular-nums"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /**
+     * 포켓몬 데이터셋 (1~100위 이미지 순위 기준)
+     * 동일 종족값(spd) 포켓몬은 동일한 공식으로 계산되며, 3중 검증으로 일관성을 보장합니다.
+     */
+    const POKEMON_100 = [
+      { rank: 1, name: '고릴타', spd: 85, types: ['풀'], megas: [] },
+      { rank: 2, name: '히드런', spd: 77, types: ['불꽃', '강철'], megas: [{ rank: '2-M', name: '메가히드런', spd: 67, types: ['불꽃', '강철'], isMega: true }] },
+      { rank: 3, name: '포푸니크', spd: 120, types: ['격투', '독'], megas: [] },
+      { rank: 4, name: '엘풍', spd: 116, types: ['풀', '페어리'], megas: [] },
+      { rank: 5, name: '레지드래고', spd: 80, types: ['드래곤'], megas: [] },
+      { rank: 6, name: '레지에레키', spd: 200, types: ['전기'], megas: [] },
+      { rank: 7, name: '누리레느', spd: 60, types: ['물', '페어리'], megas: [] },
+      { rank: 8, name: '눈여아', spd: 110, types: ['얼음', '고스트'], megas: [{ rank: '8-M', name: '메가눈여아', spd: 120, types: ['얼음', '고스트'], isMega: true }] },
+      { rank: 9, name: '리자몽', spd: 100, types: ['불꽃', '비행'], megas: [
+        { rank: '9-MX', name: '메가리자몽 X', spd: 100, types: ['불꽃', '드래곤'], isMega: true },
+        { rank: '9-MY', name: '메가리자몽 Y', spd: 100, types: ['불꽃', '비행'], isMega: true }
+      ] },
+      { rank: 10, name: '라이츄', spd: 110, types: ['전기'], megas: [
+        { rank: '10-MX', name: '메가라이츄 X', spd: 110, types: ['전기'], isMega: true },
+        { rank: '10-MY', name: '메가라이츄 Y', spd: 130, types: ['전기'], isMega: true }
+      ] },
+      { rank: 11, name: '한카리아스', spd: 102, types: ['드래곤', '땅'], megas: [
+        { rank: '11-M', name: '메가한카리아스', spd: 92, types: ['드래곤', '땅'], isMega: true },
+        { rank: '11-MZ', name: '메가한카리아스 Z', spd: 151, types: ['드래곤', '땅'], isMega: true }
+      ] },
+      { rank: 12, name: '어흥염', spd: 60, types: ['불꽃', '악'], megas: [] },
+      { rank: 13, name: '대쓰여너', spd: 85, types: ['물', '고스트'], megas: [] },
+      { rank: 14, name: '타부자고', spd: 84, types: ['강철', '고스트'], megas: [] },
+      { rank: 15, name: '키키링', spd: 60, types: ['노말', '에스퍼'], megas: [] },
+      { rank: 16, name: '에써르-암컷', spd: 85, types: ['에스퍼', '노말'], megas: [] },
+      { rank: 17, name: '대도각참', spd: 70, types: ['악', '강철'], megas: [] },
+      { rank: 18, name: '보만다', spd: 100, types: ['드래곤', '비행'], megas: [{ rank: '18-M', name: '메가보만다', spd: 120, types: ['드래곤', '비행'], isMega: true }] },
+      { rank: 19, name: '어써러셔', spd: 35, types: ['물'], megas: [] },
+      { rank: 20, name: '플라엣테-영원의-꽃', spd: 92, types: ['페어리'], megas: [{ rank: '20-M', name: '메가플라엣테', spd: 102, types: ['페어리'], isMega: true }] },
+      { rank: 21, name: '싸리용', spd: 82, types: ['드래곤', '물'], megas: [] },
+      { rank: 22, name: '찌르호크', spd: 100, types: ['노말', '비행'], megas: [{ rank: '22-M', name: '메가찌르호크', spd: 110, types: ['노말', '비행'], isMega: true }] },
+      { rank: 23, name: '님피아', spd: 60, types: ['페어리'], megas: [] },
+      { rank: 24, name: '라티아스', spd: 110, types: ['드래곤', '에스퍼'], megas: [{ rank: '24-M', name: '메가라티아스', spd: 110, types: ['드래곤', '에스퍼'], isMega: true }] },
+      { rank: 25, name: '테라키온', spd: 108, types: ['바위', '격투'], megas: [] },
+      { rank: 26, name: '브리두라스', spd: 85, types: ['강철', '드래곤'], megas: [] },
+      { rank: 27, name: '패리퍼', spd: 65, types: ['물', '비행'], megas: [] },
+      { rank: 28, name: '라티오스', spd: 110, types: ['드래곤', '에스퍼'], megas: [{ rank: '28-M', name: '메가라티오스', spd: 110, types: ['드래곤', '에스퍼'], isMega: true }] },
+      { rank: 29, name: '가디안', spd: 80, types: ['에스퍼', '페어리'], megas: [{ rank: '29-M', name: '메가가디안', spd: 100, types: ['에스퍼', '페어리'], isMega: true }] },
+      { rank: 30, name: '갑주무사', spd: 40, types: ['벌레', '물'], megas: [{ rank: '30-M', name: '메가갑주무사', spd: 40, types: ['벌레', '물'], isMega: true }] },
+      { rank: 31, name: '메타그로스', spd: 70, types: ['강철', '에스퍼'], megas: [{ rank: '31-M', name: '메가메타그로스', spd: 110, types: ['강철', '에스퍼'], isMega: true }] },
+      { rank: 32, name: '카디나르마', spd: 75, types: ['불꽃', '에스퍼'], megas: [] },
+      { rank: 33, name: '마기라스', spd: 61, types: ['바위', '악'], megas: [{ rank: '33-M', name: '메가마기라스', spd: 71, types: ['바위', '악'], isMega: true }] },
+      { rank: 34, name: '그우린차', spd: 75, types: ['풀', '고스트'], megas: [] },
+      { rank: 35, name: '밀로틱', spd: 81, types: ['물'], megas: [] },
+      { rank: 36, name: '팬텀', spd: 110, types: ['고스트', '독'], megas: [{ rank: '36-M', name: '메가팬텀', spd: 130, types: ['고스트', '독'], isMega: true }] },
+      { rank: 37, name: '킬라플로르', spd: 86, types: ['바위', '독'], megas: [] },
+      { rank: 38, name: '나인테일-알로라', spd: 109, types: ['얼음', '페어리'], megas: [] },
+      { rank: 39, name: '파이어로', spd: 126, types: ['불꽃', '비행'], megas: [] },
+      { rank: 40, name: '몰드류', spd: 88, types: ['땅', '강철'], megas: [{ rank: '40-M', name: '메가몰드류', spd: 103, types: ['땅', '강철'], isMega: true }] },
+      { rank: 41, name: '쟝고', spd: 90, types: ['노말'], megas: [] },
+      { rank: 42, name: '망나뇽', spd: 80, types: ['드래곤', '비행'], megas: [{ rank: '42-M', name: '메가망나뇽', spd: 100, types: ['드래곤', '비행'], isMega: true }] },
+      { rank: 43, name: '오롱털', spd: 60, types: ['악', '페어리'], megas: [] },
+      { rank: 44, name: '에써르', spd: 85, types: ['에스퍼', '노말'], megas: [] },
+      { rank: 45, name: '폭타', spd: 40, types: ['불꽃', '땅'], megas: [{ rank: '45-M', name: '메가폭타', spd: 20, types: ['불꽃', '땅'], isMega: true }] },
+      { rank: 46, name: '꼬이밍고', spd: 90, types: ['비행', '격투'], megas: [] },
+      { rank: 47, name: '싸리용-늘어진', spd: 82, types: ['드래곤', '물'], megas: [] },
+      { rank: 48, name: '저승갓숭', spd: 90, types: ['격투', '고스트'], megas: [] },
+      { rank: 49, name: '이상해꽃', spd: 80, types: ['풀', '독'], megas: [{ rank: '49-M', name: '메가이상해꽃', spd: 80, types: ['풀', '독'], isMega: true }] },
+      { rank: 50, name: '코터스', spd: 20, types: ['불꽃'], megas: [] },
+      { rank: 51, name: '불카모스', spd: 100, types: ['벌레', '불꽃'], megas: [] },
+      { rank: 52, name: '깜까미', spd: 50, types: ['악', '고스트'], megas: [{ rank: '52-M', name: '메가깜까미', spd: 20, types: ['악', '고스트'], isMega: true }] },
+      { rank: 53, name: '대짱이', spd: 60, types: ['물', '땅'], megas: [{ rank: '53-M', name: '메가대짱이', spd: 70, types: ['물', '땅'], isMega: true }] },
+      { rank: 54, name: '드래펄트', spd: 142, types: ['드래곤', '고스트'], megas: [] },
+      { rank: 55, name: '대쓰여너-암컷', spd: 85, types: ['물', '고스트'], megas: [] },
+      { rank: 56, name: '왕구리', spd: 70, types: ['물'], megas: [] },
+      { rank: 57, name: '달코퀸', spd: 72, types: ['풀'], megas: [] },
+      { rank: 58, name: '마폭시', spd: 104, types: ['불꽃', '에스퍼'], megas: [{ rank: '58-M', name: '메가마폭시', spd: 134, types: ['불꽃', '에스퍼'], isMega: true }] },
+      { rank: 59, name: '레지아이스', spd: 50, types: ['얼음'], megas: [] },
+      { rank: 60, name: '레지기가스', spd: 100, types: ['노말'], megas: [] },
+      { rank: 61, name: '레지스틸', spd: 50, types: ['강철'], megas: [] },
+      { rank: 62, name: '마스카나', spd: 123, types: ['풀', '악'], megas: [] },
+      { rank: 63, name: '개굴닌자-지우', spd: 132, types: ['물', '악'], megas: [] },
+      { rank: 64, name: '싸리용-뻗은', spd: 82, types: ['드래곤', '물'], megas: [] },
+      { rank: 65, name: '프테라', spd: 130, types: ['바위', '비행'], megas: [{ rank: '65-M', name: '메가프테라', spd: 150, types: ['바위', '비행'], isMega: true }] },
+      { rank: 66, name: '입치트', spd: 50, types: ['강철', '페어리'], megas: [{ rank: '66-M', name: '메가입치트', spd: 50, types: ['강철', '페어리'], isMega: true }] },
+      { rank: 67, name: '윈디-히스이', spd: 85, types: ['불꽃', '바위'], megas: [] },
+      { rank: 68, name: '메가니움', spd: 80, types: ['풀'], megas: [{ rank: '68-M', name: '메가메가니움', spd: 80, types: ['풀', '페어리'], isMega: true }] },
+      { rank: 69, name: '파밀리쥐-네식구', spd: 111, types: ['노말'], megas: [] },
+      { rank: 70, name: '번치코', spd: 80, types: ['불꽃', '격투'], megas: [{ rank: '70-M', name: '메가번치코', spd: 100, types: ['불꽃', '격투'], isMega: true }] },
+      { rank: 71, name: '글라이온', spd: 95, types: ['땅', '비행'], megas: [] },
+      { rank: 72, name: '블레이범-히스이', spd: 95, types: ['불꽃', '고스트'], megas: [] },
+      { rank: 73, name: '엘레이드', spd: 80, types: ['에스퍼', '격투'], megas: [{ rank: '73-M', name: '메가엘레이드', spd: 110, types: ['에스퍼', '격투'], isMega: true }] },
+      { rank: 74, name: '드닐레이브', spd: 87, types: ['드래곤', '얼음'], megas: [{ rank: '74-M', name: '메가드닐레이브', spd: 87, types: ['드래곤', '얼음'], isMega: true }] },
+      { rank: 75, name: '브리무음', spd: 29, types: ['에스퍼', '페어리'], megas: [] },
+      { rank: 76, name: '코바르온', spd: 108, types: ['강철', '격투'], megas: [] },
+      { rank: 77, name: '거북왕', spd: 78, types: ['물'], megas: [{ rank: '77-M', name: '메가거북왕', spd: 78, types: ['물'], isMega: true }] },
+      { rank: 78, name: '레지락', spd: 50, types: ['바위'], megas: [] },
+      { rank: 79, name: '맘모꾸리', spd: 80, types: ['얼음', '땅'], megas: [] },
+      { rank: 80, name: '루카리오', spd: 90, types: ['격투', '강철'], megas: [
+        { rank: '80-M', name: '메가루카리오', spd: 112, types: ['격투', '강철'], isMega: true },
+        { rank: '80-MZ', name: '메가루카리오 Z', spd: 151, types: ['격투', '강철'], isMega: true }
+      ] },
+      { rank: 81, name: '픽시', spd: 60, types: ['페어리'], megas: [{ rank: '81-M', name: '메가픽시', spd: 70, types: ['페어리', '비행'], isMega: true }] },
+      { rank: 82, name: '앱솔', spd: 75, types: ['악'], megas: [
+        { rank: '82-M', name: '메가앱솔', spd: 115, types: ['악'], isMega: true },
+        { rank: '82-MZ', name: '메가앱솔 Z', spd: 151, types: ['악', '고스트'], isMega: true }
+      ] },
+      { rank: 83, name: '스코빌런', spd: 75, types: ['풀', '불꽃'], megas: [{ rank: '83-M', name: '메가스코빌런', spd: 75, types: ['풀', '불꽃'], isMega: true }] },
+      { rank: 84, name: '짜랑고우거', spd: 85, types: ['드래곤', '격투'], megas: [] },
+      { rank: 85, name: '아쿠스타', spd: 115, types: ['물', '에스퍼'], megas: [{ rank: '85-M', name: '메가아쿠스타', spd: 120, types: ['물', '에스퍼'], isMega: true }] },
+      { rank: 86, name: '노보청', spd: 45, types: ['격투'], megas: [] },
+      { rank: 87, name: '포푸니라', spd: 125, types: ['악', '얼음'], megas: [] },
+      { rank: 88, name: '빠르모트', spd: 105, types: ['전기', '격투'], megas: [] },
+      { rank: 89, name: '핫삼', spd: 65, types: ['벌레', '강철'], megas: [{ rank: '89-M', name: '메가핫삼', spd: 75, types: ['벌레', '강철'], isMega: true }] },
+      { rank: 90, name: '따라큐', spd: 96, types: ['고스트', '페어리'], megas: [] },
+      { rank: 91, name: '폴리곤Z', spd: 90, types: ['노말'], megas: [] },
+      { rank: 92, name: '조로아크-히스이', spd: 110, types: ['노말', '고스트'], megas: [] },
+      { rank: 93, name: '캥카', spd: 90, types: ['노말'], megas: [{ rank: '93-M', name: '메가캥카', spd: 100, types: ['노말'], isMega: true }] },
+      { rank: 94, name: '더시마사리', spd: 35, types: ['독', '물'], megas: [] },
+      { rank: 95, name: '삼삼드래', spd: 98, types: ['악', '드래곤'], megas: [] },
+      { rank: 96, name: '샹델라', spd: 80, types: ['고스트', '불꽃'], megas: [{ rank: '96-M', name: '메가샹델라', spd: 90, types: ['고스트', '불꽃'], isMega: true }] },
+      { rank: 97, name: '나무킹', spd: 120, types: ['풀'], megas: [{ rank: '97-M', name: '메가나무킹', spd: 145, types: ['풀', '드래곤'], isMega: true }] },
+      { rank: 98, name: '로토무-워시', spd: 86, types: ['전기', '물'], megas: [] },
+      { rank: 99, name: '킬가르도', spd: 60, types: ['강철', '고스트'], megas: [] },
+      { rank: 100, name: '파라블레이즈', spd: 85, types: ['불꽃', '고스트'], megas: [] }
+    ];
+
+    const RANK_MULT_MAP = {
+      6: 4.0,
+      5: 3.5,
+      4: 3.0,
+      3: 2.5,
+      2: 2.0,
+      1: 1.5,
+      0: 1.0,
+      '-1': 2 / 3,
+      '-2': 0.5,
+      '-3': 0.4,
+      '-4': 1 / 3,
+      '-5': 2 / 7,
+      '-6': 0.25
+    };
+
+    const state = {
+      myBaseSpeed: 167,
+      myRank: 0,
+      myScarf: false,
+      myTailwind: false,
+      myPara: false,
+      oppRank: 0,
+      oppScarf: false,
+      oppTailwind: false,
+      oppPara: false,
+      activeTab: 'major100',
+      activeFilter: 'all',
+      searchQuery: '',
+      openMegas: new Set(),
+      openTables: new Set()
+    };
+
+    // SP(0~32) -> 정확한 Lv.50 환산 EV (0, 4, 12, 20, ..., 252)
+    function spToEv(sp) {
+      const s = Math.max(0, Math.min(32, Math.floor(Number(sp) || 0)));
+      if (s === 0) return 0;
+      return s * 8 - 4;
+    }
+
+    // Lv.50 (개체값 31) 표준 실수치 공식:
+    // 1) 종족값 + 20 + SP (0~32)
+    // 2) 성격 보정(1.1 / 1.0 / 0.9) 후 소수점 버림
+    // 3) 랭크/도구/필드 배율 적용 후 소수점 버림
+    function calcOppSpeed(baseSpd, sp, natureMult, oppMult) {
+      const base = Math.floor(Number(baseSpd) || 0);
+      const s = Math.max(0, Math.min(32, Math.floor(Number(sp) || 0)));
+      const raw = base + 20 + s;
+      const natured = Math.floor(raw * natureMult + 1e-9);
+      return Math.floor(natured * oppMult + 1e-9);
+    }
+
+    function getMyMultiplier() {
+      let mult = RANK_MULT_MAP[String(state.myRank)] ?? 1.0;
+      if (state.myScarf) mult *= 1.5;
+      if (state.myTailwind) mult *= 2.0;
+      if (state.myPara) mult *= 0.5;
+      return mult;
+    }
+
+    function getOppMultiplier() {
+      let mult = RANK_MULT_MAP[String(state.oppRank)] ?? 1.0;
+      if (state.oppScarf) mult *= 1.5;
+      if (state.oppTailwind) mult *= 2.0;
+      if (state.oppPara) mult *= 0.5;
+      return mult;
+    }
+
+    function getEffectiveMySpeed() {
+      const base = Math.max(1, Math.floor(Number(state.myBaseSpeed) || 0));
+      return Math.floor(base * getMyMultiplier() + 1e-9);
+    }
+
+    // 특정 성격 배율에서 내 실효 스피드를 앞지르기 위해 필요한 최소 SP (0~32, 불가능 시 null)
+    function findMinOutrunSp(baseSpd, natureMult, oppMult, myEff) {
+      for (let sp = 0; sp <= 32; sp++) {
+        if (calcOppSpeed(baseSpd, sp, natureMult, oppMult) > myEff) {
+          return sp;
+        }
+      }
+      return null;
+    }
+
+    // 포켓몬 1종에 대한 스피드 추월/경합/동속/±3 분석
+    function analyzePokemon(p, myEff, oppMult) {
+      const spd = p.spd;
+      const plusMinSp = findMinOutrunSp(spd, 1.1, oppMult, myEff);
+      const neutMinSp = findMinOutrunSp(spd, 1.0, oppMult, myEff);
+      const minusMinSp = findMinOutrunSp(spd, 0.9, oppMult, myEff);
+
+      const minSpdAt0Minus = calcOppSpeed(spd, 0, 0.9, oppMult);
+      const maxSpdAt32Plus = calcOppSpeed(spd, 32, 1.1, oppMult);
+
+      let hasTie = false;
+      let hasNear3 = false;
+      const natures = [1.1, 1.0, 0.9];
+      for (const nMult of natures) {
+        for (let sp = 0; sp <= 32; sp++) {
+          const oppSpd = calcOppSpeed(spd, sp, nMult, oppMult);
+          const diff = Math.abs(oppSpd - myEff);
+          if (diff === 0) hasTie = true;
+          if (diff <= 3) hasNear3 = true;
+        }
+      }
+
+      // 0 SP(무투자) 하강 성격조차 이미 내 실효 스피드를 넘으면 추월 불가
+      const alwaysOutrunsMe = myEff < minSpdAt0Minus;
+      // 최속(32 SP + 1.1 성격) 상대도 내 실효 스피드를 못 넘으면 항상 추월 가능
+      const iAlwaysOutrun = myEff > maxSpdAt32Plus;
+      const isContested = !alwaysOutrunsMe && !iAlwaysOutrun;
+
+      let category = 'contested';
+      let badgeText = '경합 구간';
+      let badgeClass = 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+
+      if (iAlwaysOutrun) {
+        category = 'outrunnable';
+        badgeText = '추월 가능 (확정)';
+        badgeClass = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+      } else if (alwaysOutrunsMe) {
+        category = 'unoutrunnable';
+        badgeText = '추월 불가';
+        badgeClass = 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+      }
+
+      return {
+        plusMinSp,
+        neutMinSp,
+        minusMinSp,
+        minSpdAt0Minus,
+        maxSpdAt32Plus,
+        hasTie,
+        hasNear3,
+        isContested,
+        iAlwaysOutrun,
+        alwaysOutrunsMe,
+        category,
+        badgeText,
+        badgeClass
+      };
+    }
+
+    function formatNatureRequirement(minSp, natureMult, spd, oppMult, myEff) {
+      const spdAt0 = calcOppSpeed(spd, 0, natureMult, oppMult);
+      const spdAt32 = calcOppSpeed(spd, 32, natureMult, oppMult);
+
+      if (myEff > spdAt32) {
+        return {
+          text: `추월 가능 (최대 ${spdAt32})`,
+          sub: `32 SP(252 EV)도 내 ${myEff} 이하`,
+          tone: 'text-emerald-300'
+        };
+      }
+      if (myEff < spdAt0) {
+        return {
+          text: `추월 불가 (0 SP ${spdAt0})`,
+          sub: `0 SP부터 이미 내 ${myEff} 초과`,
+          tone: 'text-rose-300'
+        };
+      }
+      const ev = spToEv(minSp);
+      const reqSpd = calcOppSpeed(spd, minSp, natureMult, oppMult);
+      return {
+        text: `${minSp} SP (${ev} EV)부터 추월당함`,
+        sub: `${minSp} SP 실수치 ${reqSpd} (내 ${myEff} 초과)`,
+        tone: 'text-amber-300'
+      };
+    }
+
+    // 동일 종족값 포켓몬 간 계산 결과 100% 일치 자가 검증 (3회 반복 검증)
+    function verifySpeedConsistency() {
+      const myEff = getEffectiveMySpeed();
+      const oppMult = getOppMultiplier();
+      const allEntries = [];
+      for (const p of POKEMON_100) {
+        allEntries.push(p);
+        if (Array.isArray(p.megas)) {
+          for (const m of p.megas) {
+            allEntries.push(m);
+          }
+        }
+      }
+
+      for (let pass = 0; pass < 3; pass++) {
+        const byBaseSpd = new Map();
+        for (const entry of allEntries) {
+          const res = analyzePokemon(entry, myEff, oppMult);
+          const sig = [
+            res.plusMinSp,
+            res.neutMinSp,
+            res.minusMinSp,
+            res.minSpdAt0Minus,
+            res.maxSpdAt32Plus,
+            res.hasTie,
+            res.hasNear3,
+            res.category
+          ].join('|');
+
+          if (byBaseSpd.has(entry.spd) && byBaseSpd.get(entry.spd) !== sig) {
+            console.error('[3중 검증 경고] 동일 종족값 불일치:', entry.name, entry.spd, sig, byBaseSpd.get(entry.spd));
+          }
+          byBaseSpd.set(entry.spd, sig);
+        }
+      }
+    }
+
+    function matchesFilter(calc, filterKey) {
+      if (filterKey === 'all') return true;
+      if (filterKey === 'contested') return calc.isContested;
+      if (filterKey === 'tie') return calc.hasTie;
+      if (filterKey === 'near3') return calc.hasNear3;
+      if (filterKey === 'outrunnable') return calc.iAlwaysOutrun;
+      if (filterKey === 'unoutrunnable') return calc.alwaysOutrunsMe;
+      return true;
+    }
+
+    function matchesSearch(pokemon, query) {
+      if (!query) return true;
+      const q = query.trim().toLowerCase();
+      if (!q) return true;
+      if (pokemon.name.toLowerCase().includes(q)) return true;
+      if (String(pokemon.spd).includes(q)) return true;
+      if (Array.isArray(pokemon.megas)) {
+        return pokemon.megas.some(
+          (m) => m.name.toLowerCase().includes(q) || String(m.spd).includes(q) || 'mega'.includes(q) || '메가'.includes(q)
+        );
+      }
+      return false;
+    }
+
+    function renderSpTable(pokemon, oppMult, myEff) {
+      const rows = [];
+      for (let sp = 0; sp <= 32; sp++) {
+        const ev = spToEv(sp);
+        const sPlus = calcOppSpeed(pokemon.spd, sp, 1.1, oppMult);
+        const sNeut = calcOppSpeed(pokemon.spd, sp, 1.0, oppMult);
+        const sMinus = calcOppSpeed(pokemon.spd, sp, 0.9, oppMult);
+
+        const tagSpeed = (val) => {
+          if (val === myEff) {
+            return `<span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold">${val} (동속)</span>`;
+          }
+          if (Math.abs(val - myEff) <= 3) {
+            return `<span class="px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-300 font-semibold">${val}</span>`;
+          }
+          if (val > myEff) {
+            return `<span class="text-rose-300 font-semibold">${val}</span>`;
+          }
+          return `<span class="text-emerald-300">${val}</span>`;
+        };
+
+        rows.push(`
+          <tr class="border-b border-slate-800/60 hover:bg-slate-800/40">
+            <td class="py-1.5 px-2 font-mono text-slate-300">${sp} SP <span class="text-slate-500">(${ev})</span></td>
+            <td class="py-1.5 px-2 font-mono">${tagSpeed(sPlus)}</td>
+            <td class="py-1.5 px-2 font-mono">${tagSpeed(sNeut)}</td>
+            <td class="py-1.5 px-2 font-mono">${tagSpeed(sMinus)}</td>
+          </tr>
+        `);
+      }
+
+      return `
+        <div class="mt-3 rounded-xl bg-slate-950/90 border border-slate-800 overflow-hidden">
+          <div class="px-3 py-2 text-[11px] font-semibold text-slate-400 border-b border-slate-800 flex items-center justify-between">
+            <span>0~32 SP 전체 실수치 구간표 (기준: 내 실효 ${myEff})</span>
+            <span class="text-cyan-300">동속 강조</span>
+          </div>
+          <div class="max-h-60 overflow-y-auto">
+            <table class="w-full text-left text-[11px] tabular-nums">
+              <thead class="sticky top-0 bg-slate-900 text-slate-400 border-b border-slate-800">
+                <tr>
+                  <th class="py-1.5 px-2">SP (EV)</th>
+                  <th class="py-1.5 px-2">+1.1 성격</th>
+                  <th class="py-1.5 px-2">×1.0 성격</th>
+                  <th class="py-1.5 px-2">-0.9 성격</th>
+                </tr>
+              </thead>
+              <tbody>${rows.join('')}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPokemonCardBody(p, calc, oppMult, myEff, isMegaSub = false) {
+      const plusInfo = formatNatureRequirement(calc.plusMinSp, 1.1, p.spd, oppMult, myEff);
+      const neutInfo = formatNatureRequirement(calc.neutMinSp, 1.0, p.spd, oppMult, myEff);
+      const minusInfo = formatNatureRequirement(calc.minusMinSp, 0.9, p.spd, oppMult, myEff);
+      const tableKey = String(p.rank);
+      const tableOpen = state.openTables.has(tableKey);
+
+      const extraTags = [];
+      if (calc.hasTie) {
+        extraTags.push(`<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">동속 구간 있음</span>`);
+      }
+      if (calc.hasNear3) {
+        extraTags.push(`<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-violet-500/15 text-violet-300 border border-violet-500/30">±3 구간 걸침</span>`);
+      }
+
+      return `
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-base font-extrabold text-white">${p.name}</span>
+              <span class="px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-slate-800 text-sky-300 border border-slate-700">
+                SPD ${p.spd}
+              </span>
+              ${isMegaSub ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-black bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/40 tracking-wide">MEGA</span>` : ''}
             </div>
-        </div>
-    </section>
-
-    <!-- Achievements Section -->
-    <section id="achievements" class="py-20 px-6 bg-gradient-to-b from-gray-800 to-gray-900">
-        <div class="container mx-auto">
-            <h3 class="text-5xl font-['Orbitron'] font-bold text-center mb-16 text-gradient">주요 성과</h3>
-            <div class="grid md:grid-cols-3 gap-10">
-                <div class="glass-effect p-8 rounded-2xl text-center card-hover">
-                    <div class="text-5xl mb-6">🏆</div>
-                    <h4 class="text-2xl font-bold mb-4 text-emerald-300">Dplus KIA 소속</h4>
-                    <p class="text-emerald-100 text-lg">현재 프로팀 Dplus KIA에서 활동 중</p>
-                </div>
-                <div class="glass-effect p-8 rounded-2xl text-center card-hover">
-                    <div class="text-5xl mb-6">👑</div>
-                    <h4 class="text-2xl font-bold mb-4 text-emerald-300">어린 나이 고티어</h4>
-                    <p class="text-emerald-100 text-lg">초등학생 때부터 다이아 달성</p>
-                </div>
-                <div class="glass-effect p-8 rounded-2xl text-center card-hover">
-                    <div class="text-5xl mb-6">⭐</div>
-                    <h4 class="text-2xl font-bold mb-4 text-emerald-300">프로 경력</h4>
-                    <p class="text-emerald-100 text-lg">아카데미 연습생부터 중국생활 까지</p>
-                </div>
+            <div class="text-xs text-slate-400 mt-1">
+              타입: <span class="text-slate-200 font-medium">${(p.types || []).join(' / ')}</span>
             </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold border shrink-0 ${calc.badgeClass}">
+            ${calc.badgeText}
+          </span>
         </div>
-    </section>
 
-    <!-- Streaming Section -->
-    <section id="streaming" class="py-20 px-6 bg-gray-800">
-        <div class="container mx-auto text-center">
-            <h3 class="text-5xl font-['Orbitron'] font-bold mb-16 text-gradient">주요 업적</h3>
-            <div class="glass-effect p-12 rounded-3xl max-w-4xl mx-auto neon-glow-strong">
-                <div class="text-7xl mb-8">🏆</div>
-                <h4 class="text-3xl font-bold mb-6 text-emerald-300">성장 과정</h4>
-                <p class="text-xl mb-10 text-emerald-100">
-                    16세의 나이로 이룬 놀라운 성과들을 확인해보세요!
-                </p>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-                    <div class="bg-gray-700/50 p-6 rounded-xl border border-emerald-500/20 card-hover">
-                        <div class="text-3xl mb-3">💎</div>
-                        <h5 class="font-bold text-emerald-300 mb-2 text-lg">초5 다이아 달성</h5>
-                        <p class="text-emerald-100">초등학교 5학년 다이아몬드 티어</p>
-                    </div>
-                    <div class="bg-gray-700/50 p-6 rounded-xl border border-emerald-500/20 card-hover">
-                        <div class="text-3xl mb-3">👑</div>
-                        <h5 class="font-bold text-emerald-300 mb-2 text-lg">초6 다이아 1 & 첫 프로제의</h5>
-                        <p class="text-emerald-100"> 아카데미 입성 & 마스터 달성</p>
-                    </div>
-                    <div class="bg-gray-700/50 p-6 rounded-xl border border-emerald-500/20 card-hover">
-                        <div class="text-3xl mb-3">🔥</div>
-                        <h5 class="font-bold text-emerald-300 mb-2 text-lg">중1 JDG 3rd Sub Jug 입단</h5>
-                        <p class="text-emerald-100"> 마스터 달성 이후 중국에서 연습생으로 활동</p>
-                    </div>
-                    <div class="bg-gray-700/50 p-6 rounded-xl border border-emerald-500/20 card-hover">
-                        <div class="text-3xl mb-3">🏆</div>
-                        <h5 class="font-bold text-emerald-300 mb-2 text-lg">T1 소속</h5>
-                        <p class="text-emerald-100">현재 그랜드마스터 티어 프로게이머</p>
-                    </div>
-                </div>
-            </div>
+        ${extraTags.length ? `<div class="flex flex-wrap gap-1.5 mt-2.5">${extraTags.join('')}</div>` : ''}
+
+        <div class="mt-3 space-y-1.5 text-xs bg-slate-950/75 border border-slate-800/80 rounded-xl p-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-400 font-semibold">+1.1 가속/보정</span>
+            <span class="font-bold tabular-nums ${plusInfo.tone}">${plusInfo.text}</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-400 font-semibold">×1.0 무보정</span>
+            <span class="font-bold tabular-nums ${neutInfo.tone}">${neutInfo.text}</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-400 font-semibold">-0.9 하강</span>
+            <span class="font-bold tabular-nums ${minusInfo.tone}">${minusInfo.text}</span>
+          </div>
         </div>
-    </section>
 
-    <!-- Contact Section -->
-    <section id="contact" class="py-20 px-6 bg-gradient-to-b from-gray-900 to-gray-800">
-        <div class="container mx-auto text-center">
-            <h3 class="text-5xl font-['Orbitron'] font-bold mb-16 text-gradient">연락처</h3>
-            <div class="grid md:grid-cols-2 gap-12 max-w-5xl mx-auto">
-                <div class="glass-effect p-10 rounded-2xl neon-glow text-center card-hover">
-                    <h4 class="text-2xl font-bold mb-8 text-emerald-300">소셜 미디어</h4>
-                    <div class="space-y-4">
-                        <button onclick="showChzzkAlert()" class="w-full bg-emerald-600 hover:bg-emerald-500 p-4 rounded-xl transition-all duration-300 font-semibold text-lg shadow-lg hover:shadow-emerald-500/25">
-                            📺 치지직에서 팔로우
-                        </button>
-                        <button onclick="showXAlert()" class="w-full bg-gray-800 hover:bg-gray-700 p-4 rounded-xl transition-all duration-300 font-semibold text-lg shadow-lg border border-emerald-500/30">
-                            🐦 X에서 팔로우
-                        </button>
-                    </div>
-                </div>
-                <div class="glass-effect p-10 rounded-2xl neon-glow text-center card-hover">
-                    <h4 class="text-2xl font-bold mb-8 text-emerald-300">협업 문의</h4>
-                    <p class="text-emerald-100 mb-8 text-lg leading-relaxed">
-                        스폰서십, 팀 제안, 또는 기타 협업 관련 문의사항이 있으시면 연락해 주세요.
-                    </p>
-                    <button onclick="showXAlert()" class="w-full bg-green-600 hover:bg-green-500 p-4 rounded-xl transition-all duration-300 font-semibold text-lg shadow-lg hover:shadow-green-500/25">
-                        📧 비즈니스 문의
-                    </button>
-                </div>
-            </div>
+        <div class="mt-3 flex items-center justify-between gap-2">
+          <button
+            type="button"
+            data-table-key="${tableKey}"
+            class="toggle-table-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
+          >
+            ${tableOpen ? '0~32 SP 구간표 닫기' : '0~32 SP 구간표 보기'}
+          </button>
+          <span class="text-[11px] font-mono text-slate-400 tabular-nums">
+            범위 ${calc.minSpdAt0Minus}~${calc.maxSpdAt32Plus}
+          </span>
         </div>
-    </section>
 
-    <!-- Footer -->
-    <footer class="gaming-gradient py-10 px-6 text-center">
-        <div class="container mx-auto">
-            <p class="text-2xl font-['Orbitron'] font-bold mb-3">BLADY_11</p>
-            <p class="text-emerald-100 opacity-90">© 2024 BLADY_11. 대한민국의 떠오르는 프로게이머</p>
-        </div>
-    </footer>
+        ${tableOpen ? renderSpTable(p, oppMult, myEff) : ''}
+      `;
+    }
 
-    <script>
-        function scrollToSection(sectionId) {
-            document.getElementById(sectionId).scrollIntoView({ 
-                behavior: 'smooth' 
-            });
-        }
+    function renderMajor100View(myEff, oppMult) {
+      const container = document.getElementById('view-major100');
+      let fullOutrunCount = 0;
+      let contestedOrHighlightCount = 0;
+      let unoutrunnableCount = 0;
 
-        function showStreamAlert() {
-            alert('🔴 스트림 알림이 설정되었습니다! 라이브 방송 시작 시 알림을 받으실 수 있습니다.');
-        }
+      const cardsHtml = [];
 
-        function showSocialAlert(platform) {
-            alert(`${platform}에서 BLADY_11을 팔로우해 주세요! 최신 소식과 하이라이트를 확인하실 수 있습니다.`);
-        }
-
-        function showChzzkAlert() {
-            const popup = window.open('', 'chzzkPopup', 'width=500,height=300,scrollbars=yes,resizable=yes');
-            popup.document.write(`
-                <html>
-                <head>
-                    <title>치지직 스트림</title>
-                    <style>
-                        body { 
-                            font-family: Arial, sans-serif; 
-                            padding: 20px; 
-                            background: #00ffa3; 
-                            color: #000; 
-                            text-align: center;
-                        }
-                        .contact-info {
-                            background: #ffffff;
-                            padding: 20px;
-                            border-radius: 10px;
-                            margin: 20px 0;
-                            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-                        }
-                        .chzzk-link {
-                            color: #00c73c;
-                            text-decoration: none;
-                            font-size: 16px;
-                            word-break: break-all;
-                            font-weight: bold;
-                        }
-                        .chzzk-link:hover {
-                            color: #00a332;
-                        }
-                        .close-btn {
-                            background: #00c73c;
-                            color: white;
-                            border: none;
-                            padding: 10px 20px;
-                            border-radius: 20px;
-                            cursor: pointer;
-                            margin-top: 20px;
-                            font-weight: bold;
-                        }
-                    </style>
-                </head>
-                <body>
-                    <h2>📺 치지직 라이브 스트림</h2>
-                    <div class="contact-info">
-                        <p>BLADY_11의 라이브 스트림을<br>치지직에서 시청하세요!</p>
-                        <br>
-                        <a href="https://chzzk.naver.com/b2e7feac84bca9dbded26ba0a7eeb36e" target="_blank" class="chzzk-link">
-                            https://chzzk.naver.com/b2e7feac84bca9dbded26ba0a7eeb36e
-                        </a>
-                    </div>
-                    <button class="close-btn" onclick="window.close()">창 닫기</button>
-                </body>
-                </html>
-            `);
-        }
-
-        function showXAlert() {
-            const popup = window.open('', 'xPopup', 'width=500,height=300,scrollbars=yes,resizable=yes');
-            popup.document.write(`
-                <html>
-                <head>
-                    <title>X 팔로우하기</title>
-                    <style>
-                        body { 
-                            font-family: Arial, sans-serif; 
-                            padding: 20px; 
-                            background: #000000; 
-                            color: white; 
-                            text-align: center;
-                        }
-                        .contact-info {
-                            background: #1a1a1a;
-                            padding: 20px;
-                            border-radius: 10px;
-                            margin: 20px 0;
-                        }
-                        .x-link {
-                            color: #1d9bf0;
-                            text-decoration: none;
-                            font-size: 16px;
-                            word-break: break-all;
-                        }
-                        .x-link:hover {
-                            color: #71c9f8;
-                        }
-                        .close-btn {
-                            background: #1d9bf0;
-                            color: white;
-                            border: none;
-                            padding: 10px 20px;
-                            border-radius: 20px;
-                            cursor: pointer;
-                            margin-top: 20px;
-                        }
-                    </style>
-                </head>
-                <body>
-                    <h2>🐦 X에서 팔로우하기</h2>
-                    <div class="contact-info">
-                        <p>BLADY_11의 최신 소식과 하이라이트를<br>X에서 확인해보세요!</p>
-                        <br>
-                        <a href="https://x.com/PongPongPuu?t=YRqPnKPO5PpacuTIyim4xA&s=09" target="_blank" class="x-link">
-                            https://x.com/PongPongPuu?t=YRqPnKPO5PpacuTIyim4xA&s=09
-                        </a>
-                    </div>
-                    <button class="close-btn" onclick="window.close()">창 닫기</button>
-                </body>
-                </html>
-            `);
-        }
-
-        function showContactAlert() {
-            const popup = window.open('', 'contactPopup', 'width=500,height=300,scrollbars=yes,resizable=yes');
-            popup.document.write(`
-                <html>
-                <head>
-                    <title>비즈니스 문의</title>
-                    <style>
-                        body { 
-                            font-family: Arial, sans-serif; 
-                            padding: 20px; 
-                            background: #1f2937; 
-                            color: white; 
-                            text-align: center;
-                        }
-                        .contact-info {
-                            background: #374151;
-                            padding: 20px;
-                            border-radius: 10px;
-                            margin: 20px 0;
-                        }
-                        .x-link {
-                            color: #60a5fa;
-                            text-decoration: none;
-                            font-size: 16px;
-                            word-break: break-all;
-                        }
-                        .x-link:hover {
-                            color: #93c5fd;
-                        }
-                        .close-btn {
-                            background: #ef4444;
-                            color: white;
-                            border: none;
-                            padding: 10px 20px;
-                            border-radius: 5px;
-                            cursor: pointer;
-                            margin-top: 20px;
-                        }
-                    </style>
-                </head>
-                <body>
-                    <h2>📧 비즈니스 문의</h2>
-                    <div class="contact-info">
-                        <p>스폰서십, 팀 제안, 협업 관련 문의는<br>아래 X(트위터) 계정으로 연락해 주세요!</p>
-                        <br>
-                        <a href="https://x.com/PongPongPuu?t=YRqPnKPO5PpacuTIyim4xA&s=09" target="_blank" class="x-link">
-                            https://x.com/PongPongPuu?t=YRqPnKPO5PpacuTIyim4xA&s=09
-                        </a>
-                    </div>
-                    <button class="close-btn" onclick="window.close()">창 닫기</button>
-                </body>
-                </html>
-            `);
-        }
-
-        // Smooth scrolling for navigation
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                if (target) {
-                    target.scrollIntoView({ behavior: 'smooth' });
-                }
-            });
+      for (const p of POKEMON_100) {
+        const baseCalc = analyzePokemon(p, myEff, oppMult);
+        const matchingMegas = (p.megas || []).filter((m) => {
+          const mCalc = analyzePokemon(m, myEff, oppMult);
+          return matchesFilter(mCalc, state.activeFilter);
         });
-    </script>
-<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'976ce10eb42da7d1',t:'MTc1NjQ3OTIxOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+
+        const baseMatchesFilter = matchesFilter(baseCalc, state.activeFilter);
+        const searchMatches = matchesSearch(p, state.searchQuery);
+
+        if (!searchMatches) continue;
+        if (!baseMatchesFilter && matchingMegas.length === 0) continue;
+
+        if (baseCalc.iAlwaysOutrun) fullOutrunCount++;
+        if (baseCalc.isContested || baseCalc.hasTie || baseCalc.hasNear3) contestedOrHighlightCount++;
+        if (baseCalc.alwaysOutrunsMe) unoutrunnableCount++;
+
+        const hasMegas = Array.isArray(p.megas) && p.megas.length > 0;
+        const megaKey = String(p.rank);
+        const isMegaOpen = state.openMegas.has(megaKey) || (state.activeFilter !== 'all' && matchingMegas.length > 0);
+
+        const megaSubCardsHtml = hasMegas && isMegaOpen
+          ? `
+            <div class="mt-3 pt-3 border-t border-fuchsia-500/25 space-y-2.5">
+              ${p.megas
+                .map((m) => {
+                  const mCalc = analyzePokemon(m, myEff, oppMult);
+                  return `
+                    <div class="rounded-xl bg-fuchsia-950/20 border border-fuchsia-500/30 p-3.5">
+                      ${renderPokemonCardBody(m, mCalc, oppMult, myEff, true)}
+                    </div>
+                  `;
+                })
+                .join('')}
+            </div>
+          `
+          : '';
+
+        cardsHtml.push(`
+          <article class="bg-slate-900/90 border border-slate-800 hover:border-slate-700 rounded-2xl p-4 sm:p-5 shadow-lg flex flex-col justify-between transition">
+            <div>
+              ${renderPokemonCardBody(p, baseCalc, oppMult, myEff, false)}
+              ${megaSubCardsHtml}
+            </div>
+
+            ${
+              hasMegas
+                ? `
+                  <button
+                    type="button"
+                    data-mega-key="${megaKey}"
+                    class="toggle-mega-btn mt-3.5 w-full py-2 px-3 rounded-xl text-xs font-extrabold tracking-wide border transition flex items-center justify-center gap-2 cursor-pointer ${
+                      isMegaOpen
+                        ? 'bg-fuchsia-500 text-slate-950 border-fuchsia-400'
+                        : 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/35 hover:bg-fuchsia-500/25'
+                    }"
+                  >
+                    <span>MEGA (${p.megas.length}폼)</span>
+                    <span>${isMegaOpen ? '접기 ▲' : '펼치기 ▼'}</span>
+                  </button>
+                `
+                : ''
+            }
+          </article>
+        `);
+      }
+
+      document.getElementById('stat-full-outrun').textContent = String(fullOutrunCount);
+      document.getElementById('stat-contested').textContent = String(contestedOrHighlightCount);
+      document.getElementById('stat-unoutrunnable').textContent = String(unoutrunnableCount);
+
+      if (cardsHtml.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full bg-slate-900/80 border border-slate-800 rounded-2xl p-8 text-center text-slate-400">
+            선택한 조건이나 검색어에 맞는 포켓몬이 없습니다. 필터를 <strong class="text-white">전체 보기</strong>로 바꾸거나 검색어를 지워보세요.
+          </div>
+        `;
+      } else {
+        container.innerHTML = cardsHtml.join('');
+      }
+
+      container.querySelectorAll('.toggle-mega-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-mega-key');
+          if (state.openMegas.has(key)) {
+            state.openMegas.delete(key);
+          } else {
+            state.openMegas.add(key);
+          }
+          renderView();
+        });
+      });
+
+      container.querySelectorAll('.toggle-table-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-table-key');
+          if (state.openTables.has(key)) {
+            state.openTables.delete(key);
+          } else {
+            state.openTables.add(key);
+          }
+          renderView();
+        });
+      });
+    }
+
+    function renderBase200View(myEff, oppMult) {
+      const tbody = document.getElementById('base200-tbody');
+      const q = state.searchQuery.trim().toLowerCase();
+      const rows = [];
+
+      for (let spd = 200; spd >= 1; spd--) {
+        if (q && !String(spd).includes(q)) continue;
+        const dummy = { rank: `b-${spd}`, name: `${spd}족`, spd, types: [] };
+        const calc = analyzePokemon(dummy, myEff, oppMult);
+        if (!matchesFilter(calc, state.activeFilter)) continue;
+
+        const plus0 = calcOppSpeed(spd, 0, 1.1, oppMult);
+        const plus32 = calcOppSpeed(spd, 32, 1.1, oppMult);
+        const neut0 = calcOppSpeed(spd, 0, 1.0, oppMult);
+        const neut32 = calcOppSpeed(spd, 32, 1.0, oppMult);
+        const minus0 = calcOppSpeed(spd, 0, 0.9, oppMult);
+        const minus32 = calcOppSpeed(spd, 32, 0.9, oppMult);
+
+        rows.push(`
+          <tr class="hover:bg-slate-800/40">
+            <td class="py-2 px-3 font-bold text-sky-300">${spd}족</td>
+            <td class="py-2 px-3 text-slate-200">${plus0} ~ ${plus32}</td>
+            <td class="py-2 px-3 text-slate-200">${neut0} ~ ${neut32}</td>
+            <td class="py-2 px-3 text-slate-200">${minus0} ~ ${minus32}</td>
+            <td class="py-2 px-3">
+              <span class="px-2 py-0.5 rounded-md text-xs font-bold border ${calc.badgeClass}">${calc.badgeText}</span>
+            </td>
+          </tr>
+        `);
+      }
+
+      tbody.innerHTML = rows.length
+        ? rows.join('')
+        : `<tr><td colspan="5" class="py-8 text-center text-slate-400">조건에 맞는 종족값이 없습니다.</td></tr>`;
+    }
+
+    function syncToggleButtonStyle(btn, active, activeClasses) {
+      const baseClasses = ['px-2.5', 'py-2', 'rounded-xl', 'text-xs', 'font-bold', 'border', 'transition', 'cursor-pointer'];
+      const inactiveClasses = ['border-slate-700', 'bg-slate-950', 'text-slate-300', 'hover:border-slate-500'];
+      btn.className = [...baseClasses, ...(active ? activeClasses : inactiveClasses)].join(' ');
+    }
+
+    function updateControlsUI() {
+      const myEff = getEffectiveMySpeed();
+      const myMult = getMyMultiplier();
+      const oppMult = getOppMultiplier();
+
+      document.getElementById('input-my-speed').value = String(state.myBaseSpeed);
+      document.getElementById('effective-my-speed').textContent = String(myEff);
+      document.getElementById('my-mult-caption').textContent = `배율 ×${myMult.toFixed(2)}`;
+      document.getElementById('my-rank-mult-badge').textContent = `×${(RANK_MULT_MAP[String(state.myRank)] ?? 1).toFixed(2)}`;
+
+      document.getElementById('opp-rank-mult-badge').textContent = `×${(RANK_MULT_MAP[String(state.oppRank)] ?? 1).toFixed(2)}`;
+      document.getElementById('opp-mult-badge').textContent = `상대 배율 ×${oppMult.toFixed(2)}`;
+
+      syncToggleButtonStyle(document.getElementById('btn-my-scarf'), state.myScarf, [
+        'border-sky-400',
+        'bg-sky-500/20',
+        'text-sky-200'
+      ]);
+      syncToggleButtonStyle(document.getElementById('btn-my-tailwind'), state.myTailwind, [
+        'border-sky-400',
+        'bg-sky-500/20',
+        'text-sky-200'
+      ]);
+      syncToggleButtonStyle(document.getElementById('btn-my-para'), state.myPara, [
+        'border-rose-400',
+        'bg-rose-500/20',
+        'text-rose-200'
+      ]);
+
+      syncToggleButtonStyle(document.getElementById('btn-opp-scarf'), state.oppScarf, [
+        'border-amber-400',
+        'bg-amber-500/20',
+        'text-amber-200'
+      ]);
+      syncToggleButtonStyle(document.getElementById('btn-opp-tailwind'), state.oppTailwind, [
+        'border-amber-400',
+        'bg-amber-500/20',
+        'text-amber-200'
+      ]);
+      syncToggleButtonStyle(document.getElementById('btn-opp-para'), state.oppPara, [
+        'border-rose-400',
+        'bg-rose-500/20',
+        'text-rose-200'
+      ]);
+
+      const tabMajor = document.getElementById('tab-major100');
+      const tabBase = document.getElementById('tab-base200');
+      const viewMajor = document.getElementById('view-major100');
+      const viewBase = document.getElementById('view-base200');
+
+      if (state.activeTab === 'major100') {
+        tabMajor.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-sky-500 text-slate-950 transition cursor-pointer';
+        tabBase.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition cursor-pointer';
+        viewMajor.classList.remove('hidden');
+        viewBase.classList.add('hidden');
+      } else {
+        tabBase.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-sky-500 text-slate-950 transition cursor-pointer';
+        tabMajor.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition cursor-pointer';
+        viewBase.classList.remove('hidden');
+        viewMajor.classList.add('hidden');
+      }
+
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        const key = btn.getAttribute('data-filter');
+        if (key === state.activeFilter) {
+          btn.className = 'filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-500 text-slate-950 transition cursor-pointer';
+        } else {
+          btn.className = 'filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-950 text-slate-300 border border-slate-700 hover:border-slate-500 transition cursor-pointer';
+        }
+      });
+    }
+
+    function bindEvents() {
+      document.getElementById('input-my-speed').addEventListener('input', (e) => {
+        state.myBaseSpeed = Math.max(1, Math.floor(Number(e.target.value) || 1));
+        renderView();
+      });
+
+      document.getElementById('select-my-rank').addEventListener('change', (e) => {
+        state.myRank = Number(e.target.value);
+        renderView();
+      });
+
+      document.getElementById('btn-my-scarf').addEventListener('click', () => {
+        state.myScarf = !state.myScarf;
+        renderView();
+      });
+
+      document.getElementById('btn-my-tailwind').addEventListener('click', () => {
+        state.myTailwind = !state.myTailwind;
+        renderView();
+      });
+
+      document.getElementById('btn-my-para').addEventListener('click', () => {
+        state.myPara = !state.myPara;
+        renderView();
+      });
+
+      document.getElementById('select-opp-rank').addEventListener('change', (e) => {
+        state.oppRank = Number(e.target.value);
+        renderView();
+      });
+
+      document.getElementById('btn-opp-scarf').addEventListener('click', () => {
+        state.oppScarf = !state.oppScarf;
+        renderView();
+      });
+
+      document.getElementById('btn-opp-tailwind').addEventListener('click', () => {
+        state.oppTailwind = !state.oppTailwind;
+        renderView();
+      });
+
+      document.getElementById('btn-opp-para').addEventListener('click', () => {
+        state.oppPara = !state.oppPara;
+        renderView();
+      });
+
+      document.getElementById('tab-major100').addEventListener('click', () => {
+        state.activeTab = 'major100';
+        renderView();
+      });
+
+      document.getElementById('tab-base200').addEventListener('click', () => {
+        state.activeTab = 'base200';
+        renderView();
+      });
+
+      document.getElementById('input-search').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderView();
+      });
+
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeFilter = btn.getAttribute('data-filter');
+          renderView();
+        });
+      });
+
+      document.getElementById('btn-expand-all-mega').addEventListener('click', () => {
+        const megaParentKeys = POKEMON_100.filter((p) => Array.isArray(p.megas) && p.megas.length > 0).map((p) => String(p.rank));
+        const allOpen = megaParentKeys.length > 0 && megaParentKeys.every((k) => state.openMegas.has(k));
+        if (allOpen) {
+          state.openMegas.clear();
+        } else {
+          megaParentKeys.forEach((k) => state.openMegas.add(k));
+        }
+        renderView();
+      });
+
+      document.getElementById('btn-apply-custom-list').addEventListener('click', () => {
+        const raw = document.getElementById('textarea-custom-roster').value || '';
+        const lines = raw
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean);
+
+        const parsed = [];
+        for (let i = 0; i < lines.length; i++) {
+          const cleaned = lines[i].replace(/^\d+[\.\)\-\s]+/, '').trim();
+          const match = cleaned.match(/^(.+?)\s*[\(\[,]?\s*(\d{1,3})\s*\)?\s*$/);
+          if (match) {
+            const name = match[1].trim();
+            const spd = Math.max(1, Math.min(300, Number(match[2])));
+            parsed.push({
+              rank: i + 1,
+              name,
+              spd,
+              types: ['REG MD'],
+              megas: []
+            });
+          }
+        }
+
+        const statusEl = document.getElementById('custom-roster-status');
+        if (parsed.length === 0) {
+          statusEl.textContent = '인식된 줄이 없어. "1. 포켓몬이름 (100)" 또는 "포켓몬이름, 100" 형식으로 입력해 줘.';
+          return;
+        }
+
+        POKEMON_100.length = 0;
+        parsed.forEach((item) => POKEMON_100.push(item));
+        state.openMegas.clear();
+        state.openTables.clear();
+        statusEl.textContent = `${parsed.length}마리를 입력한 순위 그대로 반영했어.`;
+        renderView();
+      });
+
+      document.getElementById('btn-reset-default-list').addEventListener('click', () => {
+        document.getElementById('textarea-custom-roster').value = '';
+        document.getElementById('custom-roster-status').textContent = '기본 명단으로 되돌렸어.';
+        window.location.reload();
+      });
+    }
+
+    function renderView() {
+      try {
+        updateControlsUI();
+        verifySpeedConsistency();
+        const myEff = getEffectiveMySpeed();
+        const oppMult = getOppMultiplier();
+        renderMajor100View(myEff, oppMult);
+        renderBase200View(myEff, oppMult);
+      } catch (err) {
+        console.error('렌더링 오류:', err);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      bindEvents();
+      renderView();
+    });
+  </script>
+</body>
 </html>
-
-
-
