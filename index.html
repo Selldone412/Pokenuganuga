@@ -18,7 +18,29 @@
 <body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
     <!-- 상단 헤더 -->
-    <header class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+    <header class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
+      <!-- 최상단 패치 버전 & 오류제보/문의 바 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800/90">
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="btn-open-patch-notes"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 hover:bg-emerald-500/25 transition cursor-pointer"
+          >
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span>v 1 패치내역</span>
+          </button>
+          <button
+            id="btn-open-contact"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-500/15 text-indigo-300 border border-indigo-500/35 hover:bg-indigo-500/25 transition cursor-pointer"
+          >
+            <span>오류제보 &amp; 기타 문의</span>
+          </button>
+        </div>
+        <span class="text-[11px] font-mono text-slate-400">Current Build: v 1</span>
+      </div>
+
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30 mb-2">
@@ -354,6 +376,84 @@
         </table>
       </div>
     </section>
+  </div>
+
+  <!-- v 1 패치내역 모달 -->
+  <div
+    id="modal-patch-notes"
+    class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4"
+  >
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-lg text-xs font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+            v 1
+          </span>
+          <h3 class="text-base sm:text-lg font-extrabold text-white">패치내역 (Changelog)</h3>
+        </div>
+        <button
+          type="button"
+          data-close-modal="modal-patch-notes"
+          class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer"
+        >
+          닫기 ✕
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
+        <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3.5 space-y-2">
+          <div class="font-bold text-emerald-300">v 1 — 정식 릴리즈</div>
+          <ul class="list-disc list-inside space-y-1.5 text-slate-300">
+            <li>Lv.50 (개체값 31) 기준 0~32 SP 및 EV(0~252) 정밀 실수치 공식 적용</li>
+            <li>REG MD 1~100위 순위표 및 연결된 MEGA 진화 폼 개별 계산 지원</li>
+            <li>SP/EV 경합 구간 · 동속 구간 · ±3 구간 필터 및 0~32 SP 구간표 추가</li>
+            <li>동일 스피드 종족값 포켓몬 간 계산 결과 3중 자가 검증 적용</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 오류제보 & 기타 문의 모달 -->
+  <div
+    id="modal-contact"
+    class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4"
+  >
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-800">
+        <h3 class="text-base sm:text-lg font-extrabold text-white">오류제보 &amp; 기타 문의</h3>
+        <button
+          type="button"
+          data-close-modal="modal-contact"
+          class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer"
+        >
+          닫기 ✕
+        </button>
+      </div>
+
+      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+        종족값 오류, 계산 이상, 기능 건의 및 기타 문의는 아래 디스코드 아이디로 연락해 주세요.
+      </p>
+
+      <div class="rounded-xl bg-slate-950 border border-indigo-500/35 p-4 flex items-center justify-between gap-3">
+        <div>
+          <div class="text-[11px] font-semibold text-indigo-300">Discord ID</div>
+          <div id="discord-id-text" class="text-lg font-black text-white tracking-wide select-all mt-0.5">
+            ithinkilikeu1
+          </div>
+        </div>
+        <button
+          id="btn-copy-discord"
+          type="button"
+          class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-indigo-500 text-white hover:bg-indigo-400 transition cursor-pointer shrink-0"
+        >
+          아이디 복사
+        </button>
+      </div>
+      <div id="copy-discord-feedback" class="text-xs text-emerald-300 font-semibold hidden">
+        디스코드 아이디(ithinkilikeu1)가 클립보드에 복사되었습니다!
+      </div>
+    </div>
   </div>
 
   <script>
@@ -1187,6 +1287,44 @@
         document.getElementById('textarea-custom-roster').value = '';
         document.getElementById('custom-roster-status').textContent = '기본 명단으로 되돌렸어.';
         window.location.reload();
+      });
+
+      // v 1 패치내역 & 오류제보/문의 모달 제어
+      const patchModal = document.getElementById('modal-patch-notes');
+      const contactModal = document.getElementById('modal-contact');
+
+      document.getElementById('btn-open-patch-notes').addEventListener('click', () => {
+        patchModal.classList.remove('hidden');
+      });
+
+      document.getElementById('btn-open-contact').addEventListener('click', () => {
+        document.getElementById('copy-discord-feedback').classList.add('hidden');
+        contactModal.classList.remove('hidden');
+      });
+
+      document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-close-modal');
+          document.getElementById(targetId)?.classList.add('hidden');
+        });
+      });
+
+      [patchModal, contactModal].forEach((modalEl) => {
+        modalEl.addEventListener('click', (e) => {
+          if (e.target === modalEl) {
+            modalEl.classList.add('hidden');
+          }
+        });
+      });
+
+      document.getElementById('btn-copy-discord').addEventListener('click', () => {
+        const tempInput = document.createElement('input');
+        tempInput.value = 'ithinkilikeu1';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        document.getElementById('copy-discord-feedback').classList.remove('hidden');
       });
     }
 
