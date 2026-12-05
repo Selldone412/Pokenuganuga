@@ -625,25 +625,32 @@
       const spdAt0 = calcOppSpeed(spd, 0, natureMult, oppMult);
       const spdAt32 = calcOppSpeed(spd, 32, natureMult, oppMult);
 
-      if (myEff > spdAt32) {
+      if (minSp === null || myEff >= spdAt32) {
+        if (myEff === spdAt32) {
+          return {
+            text: `최대 동속 — 32 SP (252 EV / 실수치 ${spdAt32})`,
+            sub: `최대 투자 시 내 ${myEff}와 동속`,
+            tone: 'text-cyan-300'
+          };
+        }
         return {
-          text: `추월 가능 (최대 ${spdAt32})`,
-          sub: `32 SP(252 EV)도 내 ${myEff} 이하`,
+          text: `추월 가능 — 최대 32 SP (252 EV / 실수치 ${spdAt32})`,
+          sub: `최대 투자도 내 ${myEff} 미만`,
           tone: 'text-emerald-300'
         };
       }
       if (myEff < spdAt0) {
         return {
-          text: `추월 불가 (0 SP ${spdAt0})`,
-          sub: `0 SP부터 이미 내 ${myEff} 초과`,
+          text: `추월 불가 — 0 SP (0 EV / 실수치 ${spdAt0})부터`,
+          sub: `무투자도 이미 내 ${myEff} 초과`,
           tone: 'text-rose-300'
         };
       }
       const ev = spToEv(minSp);
       const reqSpd = calcOppSpeed(spd, minSp, natureMult, oppMult);
       return {
-        text: `${minSp} SP (${ev} EV)부터 추월당함`,
-        sub: `${minSp} SP 실수치 ${reqSpd} (내 ${myEff} 초과)`,
+        text: `추월당함 — ${minSp} SP (${ev} EV / 실수치 ${reqSpd})부터`,
+        sub: `${minSp} SP부터 내 ${myEff} 초과`,
         tone: 'text-amber-300'
       };
     }
