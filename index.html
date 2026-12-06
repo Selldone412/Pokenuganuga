@@ -682,26 +682,43 @@
       for (let sp = 1; sp <= 32; sp++) {
         const oppSpd = calcOppSpeed(baseSpd, sp, natureMult, oppMult);
         const outruns = oppSpd < myEffSpeed;
+        const isTie = oppSpd === myEffSpeed;
+
+        const cardStyle = outruns
+          ? 'bg-emerald-500/12 border-emerald-500/35 text-emerald-300'
+          : isTie
+            ? 'bg-amber-500/12 border-amber-500/35 text-amber-300'
+            : 'bg-slate-900/95 border-slate-800 text-slate-300';
+
+        const spTagStyle = outruns
+          ? 'text-emerald-400/80'
+          : isTie
+            ? 'text-amber-400/80'
+            : 'text-slate-500';
+
         spList.push(`
-          <div class="flex items-center justify-between px-2 py-1 rounded-lg border text-[11px] font-mono ${
-            outruns
-              ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-300'
-              : 'bg-slate-900/90 border-slate-800 text-slate-400'
-          }">
-            <span class="font-bold">${sp}SP</span>
-            <span class="font-extrabold">${oppSpd}</span>
+          <div class="flex flex-col items-center justify-center py-2 px-1.5 rounded-xl border ${cardStyle} tabular-nums">
+            <span class="text-[10px] font-mono font-bold tracking-tight ${spTagStyle}">${sp} SP</span>
+            <span class="text-sm font-mono font-black leading-tight mt-0.5">${oppSpd}</span>
           </div>
         `);
       }
 
       return `
-        <details class="rounded-xl bg-slate-950/95 border border-slate-800 px-3 py-2 text-xs">
+        <details class="rounded-xl bg-slate-950/95 border border-slate-800 px-3 py-2.5 text-xs">
           <summary class="cursor-pointer font-bold text-fuchsia-300 select-none flex items-center justify-between">
             <span>${natureLabel} 1~32 SP 전체 실수치 보기</span>
-            <span class="text-[10px] font-mono text-slate-400">1~32 SP</span>
+            <span class="text-[10px] font-mono text-slate-400">1~32 SP ▾</span>
           </summary>
-          <div class="grid grid-cols-4 sm:grid-cols-6 gap-1.5 mt-2.5 pt-2 border-t border-slate-800/80 max-h-44 overflow-y-auto">
-            ${spList.join('')}
+          <div class="mt-2.5 pt-2.5 border-t border-slate-800/80 space-y-2">
+            <div class="flex items-center justify-end gap-3 text-[10px] font-bold text-slate-400">
+              <span class="inline-flex items-center gap-1 text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>추월</span>
+              <span class="inline-flex items-center gap-1 text-amber-300"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>동속</span>
+              <span class="inline-flex items-center gap-1 text-slate-400"><span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>선공 허용</span>
+            </div>
+            <div class="grid grid-cols-4 gap-2 max-h-64 overflow-y-auto pr-0.5">
+              ${spList.join('')}
+            </div>
           </div>
         </details>
       `;
