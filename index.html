@@ -99,7 +99,7 @@
           type="number"
           min="1"
           max="999"
-          value="167"
+          value="100"
           class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono text-lg font-extrabold focus:outline-none focus:border-sky-400"
         />
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
@@ -144,7 +144,7 @@
             <div class="text-xs font-bold text-sky-400">최종 실효 스피드</div>
             <div class="text-xs text-slate-400 mt-0.5">랭크·스카프·순풍·마비 반영</div>
           </div>
-          <div id="effective-my-speed" class="text-4xl font-black font-mono text-sky-400 tabular-nums">167</div>
+          <div id="effective-my-speed" class="text-4xl font-black font-mono text-sky-400 tabular-nums">100</div>
         </div>
       </div>
     </section>
@@ -540,7 +540,7 @@
       activeFilter: 'all',
       searchQuery: '',
       standardMode: false,
-      mySpeed: 167,
+      mySpeed: 100,
       myRank: 0,
       myScarf: false,
       myTailwind: false,
@@ -561,6 +561,20 @@
       const raw = base + 20 + s;
       const natured = Math.floor(raw * natureMult + 1e-9);
       return Math.floor(natured * oppMult + 1e-9);
+    }
+
+    function getRankMult(rank) {
+      return RANK_MULT_MAP[String(Number(rank) || 0)] ?? 1.0;
+    }
+
+    function getEffectiveMySpeed() {
+      const rawVal = Number(state.mySpeed);
+      const base = Number.isFinite(rawVal) && rawVal >= 1 ? Math.floor(rawVal) : 100;
+      let mult = getRankMult(state.myRank);
+      if (state.myScarf) mult *= 1.5;
+      if (state.myTailwind) mult *= 2.0;
+      if (state.myPara) mult *= 0.5;
+      return Math.max(1, Math.floor(base * mult + 1e-9));
     }
 
     function getRankMult(rank) {
@@ -610,15 +624,18 @@
       const entryRankMult = getRankMult(totalRankBoost);
       const effectiveOppMult = oppMult * entryRankMult;
 
+      const minPlusSpeed = calcOppSpeed(entry.spd, 0, 1.1, effectiveOppMult);
       const maxPlusSpeed = calcOppSpeed(entry.spd, 32, 1.1, effectiveOppMult);
+      const minNeutSpeed = calcOppSpeed(entry.spd, 0, 1.0, effectiveOppMult);
       const maxNeutSpeed = calcOppSpeed(entry.spd, 32, 1.0, effectiveOppMult);
+      const minMinusSpeed = calcOppSpeed(entry.spd, 0, 0.9, effectiveOppMult);
       const maxMinusSpeed = calcOppSpeed(entry.spd, 32, 0.9, effectiveOppMult);
 
       const safePlusSp = findMaxSafeOppSp(entry.spd, 1.1, effectiveOppMult, myEffSpeed);
       const safeNeutSp = findMaxSafeOppSp(entry.spd, 1.0, effectiveOppMult, myEffSpeed);
       const safeMinusSp = findMaxSafeOppSp(entry.spd, 0.9, effectiveOppMult, myEffSpeed);
 
-      // 내 실효 스피드가 상대의 32 SP 풀보정 실수치를 넘어야 진짜 추월 가능
+      // 내 실효 스피드가 상대의 32 SP 풀보정 실수치보다 엄격히 커야(> maxSpeed) 해당 구간 추월 가능
       const outrunsMax = myEffSpeed > maxPlusSpeed;
       const outrunsSemi = myEffSpeed > maxNeutSpeed;
 
@@ -627,8 +644,11 @@
       else if (outrunsSemi) category = 'semi_outrun';
 
       return {
+        minPlusSpeed,
         maxPlusSpeed,
+        minNeutSpeed,
         maxNeutSpeed,
+        minMinusSpeed,
         maxMinusSpeed,
         safePlusSp,
         safeNeutSp,
@@ -687,21 +707,48 @@
 
     function formatSpSummary(safeMaxSp, natureMult, baseSpd, oppMult, myEffSpeed) {
       const maxSpSpeed = calcOppSpeed(baseSpd, 32, natureMult, oppMult);
+
+      if (!state.standardMode) {
+        if (myEffSpeed > maxSpSpeed) {
+          return {
+            label: `${maxSpSpeed}`,
+            tone: 'text-emerald-300 bg-emerald-500/10 border-emerald-500/30'
+          };
+        }
+        if (myEffSpeed === maxSpSpeed) {
+          return {
+            label: `${maxSpSpeed} (동속)`,
+            tone: 'text-amber-300 bg-amber-500/10 border-amber-500/30'
+          };
+        }
+        return {
+          label: `${maxSpSpeed}`,
+          tone: 'text-rose-300 bg-rose-500/10 border-rose-500/30'
+        };
+      }
+
+      const minSpSpeed = calcOppSpeed(baseSpd, 0, natureMult, oppMult);
+
       if (myEffSpeed > maxSpSpeed) {
         return {
-          label: `추월 가능 (풀보정 ${maxSpSpeed})`,
+          label: `전체 추월 (${minSpSpeed} ~ ${maxSpSpeed})`,
           tone: 'text-emerald-300 bg-emerald-500/10 border-emerald-500/30'
         };
       }
-      if (safeMaxSp !== null) {
+      if (safeMaxSp !== null && myEffSpeed > minSpSpeed) {
         return {
-          label: `~${safeMaxSp} SP까지 추월 (풀보정 ${maxSpSpeed})`,
+          label: `~${safeMaxSp} SP 추월 (${minSpSpeed} ~ ${maxSpSpeed})`,
           tone: 'text-sky-300 bg-sky-500/10 border-sky-500/30'
         };
       }
-      const minSpSpeed = calcOppSpeed(baseSpd, 0, natureMult, oppMult);
+      if (myEffSpeed === maxSpSpeed) {
+        return {
+          label: `최대 동속 (${minSpSpeed} ~ ${maxSpSpeed})`,
+          tone: 'text-amber-300 bg-amber-500/10 border-amber-500/30'
+        };
+      }
       return {
-        label: `추월 불가 (0SP ${minSpSpeed} ~ 32SP ${maxSpSpeed})`,
+        label: `추월 불가 (${minSpSpeed} ~ ${maxSpSpeed})`,
         tone: 'text-rose-300 bg-rose-500/10 border-rose-500/30'
       };
     }
@@ -736,7 +783,7 @@
       return `
         <details class="rounded-xl bg-slate-950/95 border border-slate-800 px-3 py-2.5 text-xs">
           <summary class="cursor-pointer font-bold text-fuchsia-300 select-none flex items-center justify-between">
-            <span>${natureLabel} 1~32 SP 전체 실수치 보기</span>
+            <span>${natureLabel} 성격보정 구간 (1~32 SP)</span>
             <span class="text-[10px] font-mono text-slate-400">1~32 SP ▾</span>
           </summary>
           <div class="mt-2.5 pt-2.5 border-t border-slate-800/80 space-y-2">
@@ -860,15 +907,15 @@
 
               <div class="grid grid-cols-1 gap-1.5 text-xs">
                 <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl border ${plusInfo.tone}">
-                  <span class="font-bold">+1.1 최속</span>
+                  <span class="font-bold">${state.standardMode ? '+1.1 상승보정 구간' : '+1.1 최속'}</span>
                   <span class="font-mono font-extrabold">${plusInfo.label}</span>
                 </div>
                 <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl border ${neutInfo.tone}">
-                  <span class="font-bold">×1.0 준속</span>
+                  <span class="font-bold">${state.standardMode ? '×1.0 무보정 구간' : '×1.0 준속'}</span>
                   <span class="font-mono font-extrabold">${neutInfo.label}</span>
                 </div>
                 <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl border ${minusInfo.tone}">
-                  <span class="font-bold">×0.9 하강</span>
+                  <span class="font-bold">${state.standardMode ? '×0.9 하강보정 구간' : '×0.9 하강'}</span>
                   <span class="font-mono font-extrabold">${minusInfo.label}</span>
                 </div>
               </div>
@@ -877,9 +924,9 @@
                 state.standardMode
                   ? `
                     <div class="space-y-1.5 pt-1">
-                      ${buildStandardSpBreakdownHtml(active.spd, 1.1, '+1.1 최속', effectiveMult, myEffSpeed)}
-                      ${buildStandardSpBreakdownHtml(active.spd, 1.0, '×1.0 준속', effectiveMult, myEffSpeed)}
-                      ${buildStandardSpBreakdownHtml(active.spd, 0.9, '×0.9 하강', effectiveMult, myEffSpeed)}
+                      ${buildStandardSpBreakdownHtml(active.spd, 1.1, '+1.1 상승보정', effectiveMult, myEffSpeed)}
+                      ${buildStandardSpBreakdownHtml(active.spd, 1.0, '×1.0 무보정', effectiveMult, myEffSpeed)}
+                      ${buildStandardSpBreakdownHtml(active.spd, 0.9, '×0.9 하강보정', effectiveMult, myEffSpeed)}
                     </div>
                   `
                   : ''
@@ -1167,7 +1214,8 @@
       }
 
       document.getElementById('input-my-speed').addEventListener('input', (e) => {
-        state.mySpeed = Number(e.target.value) || 1;
+        const parsed = parseInt(e.target.value, 10);
+        state.mySpeed = Number.isFinite(parsed) && parsed >= 1 ? Math.min(999, parsed) : 100;
         renderView();
       });
       document.getElementById('select-my-rank').addEventListener('change', (e) => {
@@ -1282,6 +1330,11 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      const speedInputEl = document.getElementById('input-my-speed');
+      if (speedInputEl) {
+        speedInputEl.value = '100';
+      }
+      state.mySpeed = 100;
       bindEvents();
       renderView();
     });
