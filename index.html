@@ -590,13 +590,17 @@
       return `×${rounded.toFixed(2).replace(/\.?0+$/, '') || '1'}`;
     }
 
-    function findMinSpToOutrun(baseSpd, natureMult, oppMult, myEffSpeed) {
+    // 내가 선공(추월)할 수 있는 상대의 최대 허용 SP (0~32, 0 SP조차 못 추월하면 null)
+    function findMaxSafeOppSp(baseSpd, natureMult, oppMult, myEffSpeed) {
+      let maxSafe = null;
       for (let sp = 0; sp <= 32; sp++) {
         if (calcOppSpeed(baseSpd, sp, natureMult, oppMult) < myEffSpeed) {
-          return sp;
+          maxSafe = sp;
+        } else {
+          break;
         }
       }
-      return null;
+      return maxSafe;
     }
 
     function analyzePokemon(entry, myEffSpeed, oppMult) {
@@ -606,15 +610,36 @@
       const entryRankMult = getRankMult(totalRankBoost);
       const effectiveOppMult = oppMult * entryRankMult;
 
-      const plusSp = findMinSpToOutrun(entry.spd, 1.1, effectiveOppMult, myEffSpeed);
-      const neutSp = findMinSpToOutrun(entry.spd, 1.0, effectiveOppMult, myEffSpeed);
-      const minusSp = findMinSpToOutrun(entry.spd, 0.9, effectiveOppMult, myEffSpeed);
+      const maxPlusSpeed = calcOppSpeed(entry.spd, 32, 1.1, effectiveOppMult);
+      const maxNeutSpeed = calcOppSpeed(entry.spd, 32, 1.0, effectiveOppMult);
+      const maxMinusSpeed = calcOppSpeed(entry.spd, 32, 0.9, effectiveOppMult);
+
+      const safePlusSp = findMaxSafeOppSp(entry.spd, 1.1, effectiveOppMult, myEffSpeed);
+      const safeNeutSp = findMaxSafeOppSp(entry.spd, 1.0, effectiveOppMult, myEffSpeed);
+      const safeMinusSp = findMaxSafeOppSp(entry.spd, 0.9, effectiveOppMult, myEffSpeed);
+
+      // 내 실효 스피드가 상대의 32 SP 풀보정 실수치를 넘어야 진짜 추월 가능
+      const outrunsMax = myEffSpeed > maxPlusSpeed;
+      const outrunsSemi = myEffSpeed > maxNeutSpeed;
 
       let category = 'unoutrunnable';
-      if (plusSp !== null) category = 'max_outrun';
-      else if (neutSp !== null) category = 'semi_outrun';
+      if (outrunsMax) category = 'max_outrun';
+      else if (outrunsSemi) category = 'semi_outrun';
 
-      return { plusSp, neutSp, minusSp, category, effectiveOppMult, totalRankBoost, isBondActive };
+      return {
+        maxPlusSpeed,
+        maxNeutSpeed,
+        maxMinusSpeed,
+        safePlusSp,
+        safeNeutSp,
+        safeMinusSp,
+        outrunsMax,
+        outrunsSemi,
+        category,
+        effectiveOppMult,
+        totalRankBoost,
+        isBondActive
+      };
     }
 
     function matchesFilter(calc) {
@@ -660,20 +685,24 @@
       return { active: forms[safeIdx], forms, index: safeIdx };
     }
 
-    function formatSpSummary(minSp, natureMult, baseSpd, oppMult) {
-      if (minSp === null) {
-        const maxSpSpeed = calcOppSpeed(baseSpd, 32, natureMult, oppMult);
+    function formatSpSummary(safeMaxSp, natureMult, baseSpd, oppMult, myEffSpeed) {
+      const maxSpSpeed = calcOppSpeed(baseSpd, 32, natureMult, oppMult);
+      if (myEffSpeed > maxSpSpeed) {
         return {
-          label: `추월 불가 (32SP ${maxSpSpeed})`,
-          tone: 'text-rose-300 bg-rose-500/10 border-rose-500/30'
+          label: `추월 가능 (풀보정 ${maxSpSpeed})`,
+          tone: 'text-emerald-300 bg-emerald-500/10 border-emerald-500/30'
         };
       }
-      const atMinSpSpeed = calcOppSpeed(baseSpd, minSp, natureMult, oppMult);
+      if (safeMaxSp !== null) {
+        return {
+          label: `~${safeMaxSp} SP까지 추월 (풀보정 ${maxSpSpeed})`,
+          tone: 'text-sky-300 bg-sky-500/10 border-sky-500/30'
+        };
+      }
+      const minSpSpeed = calcOppSpeed(baseSpd, 0, natureMult, oppMult);
       return {
-        label: `${minSp} SP (상대 ${atMinSpSpeed})`,
-        tone: minSp === 0
-          ? 'text-emerald-300 bg-emerald-500/10 border-emerald-500/30'
-          : 'text-sky-300 bg-sky-500/10 border-sky-500/30'
+        label: `추월 불가 (0SP ${minSpSpeed} ~ 32SP ${maxSpSpeed})`,
+        tone: 'text-rose-300 bg-rose-500/10 border-rose-500/30'
       };
     }
 
@@ -757,9 +786,9 @@
         const { active, forms, index } = getActiveFormEntry(baseEntry);
         const calc = analyzePokemon(active, myEffSpeed, oppMult);
         const effectiveMult = calc.effectiveOppMult;
-        const plusInfo = formatSpSummary(calc.plusSp, 1.1, active.spd, effectiveMult);
-        const neutInfo = formatSpSummary(calc.neutSp, 1.0, active.spd, effectiveMult);
-        const minusInfo = formatSpSummary(calc.minusSp, 0.9, active.spd, effectiveMult);
+        const plusInfo = formatSpSummary(calc.safePlusSp, 1.1, active.spd, effectiveMult, myEffSpeed);
+        const neutInfo = formatSpSummary(calc.safeNeutSp, 1.0, active.spd, effectiveMult, myEffSpeed);
+        const minusInfo = formatSpSummary(calc.safeMinusSp, 0.9, active.spd, effectiveMult, myEffSpeed);
 
         const hasForms = forms.length > 1;
         const hasBond = Boolean(baseEntry.supportsBond);
@@ -870,16 +899,16 @@
         theadRow.innerHTML = state.standardMode
           ? `
             <th class="py-3 px-3">종족값</th>
-            <th class="py-3 px-3">+1.1 최속 최소 SP (1~32SP 범위)</th>
-            <th class="py-3 px-3">×1.0 준속 최소 SP (1~32SP 범위)</th>
-            <th class="py-3 px-3">×0.9 하강 최소 SP (1~32SP 범위)</th>
+            <th class="py-3 px-3">+1.1 최속 (1~32SP)</th>
+            <th class="py-3 px-3">×1.0 준속 (1~32SP)</th>
+            <th class="py-3 px-3">×0.9 하강 (1~32SP)</th>
             <th class="py-3 px-3">추월 판정</th>
           `
           : `
             <th class="py-3 px-3">종족값</th>
-            <th class="py-3 px-3">+1.1 최속 최소 SP</th>
-            <th class="py-3 px-3">×1.0 준속 최소 SP</th>
-            <th class="py-3 px-3">×0.9 하강 최소 SP</th>
+            <th class="py-3 px-3">+1.1 최속 (32SP)</th>
+            <th class="py-3 px-3">×1.0 준속 (32SP)</th>
+            <th class="py-3 px-3">×0.9 하강 (32SP)</th>
             <th class="py-3 px-3">추월 판정</th>
           `;
       }
@@ -909,16 +938,16 @@
         rows.push(`
           <tr class="hover:bg-slate-800/40">
             <td class="py-2.5 px-3 font-mono font-extrabold text-white">SPE ${spd}</td>
-            <td class="py-2.5 px-3 font-mono text-emerald-300">
-              ${calc.plusSp === null ? '추월 불가' : `${calc.plusSp} SP`}
+            <td class="py-2.5 px-3 font-mono ${myEffSpeed > plus32 ? 'text-emerald-300' : 'text-rose-300'}">
+              ${plus32} ${myEffSpeed > plus32 ? '(추월)' : '(불가)'}
               ${state.standardMode ? `<span class="block text-[11px] text-slate-400">1SP ${plus1} ~ 32SP ${plus32}</span>` : ''}
             </td>
-            <td class="py-2.5 px-3 font-mono text-sky-300">
-              ${calc.neutSp === null ? '추월 불가' : `${calc.neutSp} SP`}
+            <td class="py-2.5 px-3 font-mono ${myEffSpeed > neut32 ? 'text-sky-300' : 'text-rose-300'}">
+              ${neut32} ${myEffSpeed > neut32 ? '(추월)' : '(불가)'}
               ${state.standardMode ? `<span class="block text-[11px] text-slate-400">1SP ${neut1} ~ 32SP ${neut32}</span>` : ''}
             </td>
-            <td class="py-2.5 px-3 font-mono text-amber-300">
-              ${calc.minusSp === null ? '추월 불가' : `${calc.minusSp} SP`}
+            <td class="py-2.5 px-3 font-mono ${myEffSpeed > minus32 ? 'text-amber-300' : 'text-rose-300'}">
+              ${minus32} ${myEffSpeed > minus32 ? '(추월)' : '(불가)'}
               ${state.standardMode ? `<span class="block text-[11px] text-slate-400">1SP ${minus1} ~ 32SP ${minus32}</span>` : ''}
             </td>
             <td class="py-2.5 px-3">${badge}</td>
